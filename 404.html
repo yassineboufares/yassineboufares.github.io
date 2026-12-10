@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found — Yassine Boufares</title>
+<meta name="robots" content="noindex">
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;font-family:Manrope,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#eef0f4;
+  background:radial-gradient(900px 600px at 80% -10%,rgba(32,52,96,.5),transparent 60%),linear-gradient(180deg,#0a0e17,#07090e)}
+  .card{max-width:460px;text-align:center;padding:44px 36px;border-radius:28px;border:1px solid rgba(255,255,255,.09);
+  background:linear-gradient(160deg,rgba(255,255,255,.065),rgba(255,255,255,.018));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  .n{font-size:88px;font-weight:800;letter-spacing:-.05em;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(243,163,59,.7)}
+  h1{font-size:24px;margin:14px 0 8px} p{color:#a6adbb;margin:0 0 28px}
+  a{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:#f3a33b;color:#160d02;font-weight:700;text-decoration:none}
+  a:focus-visible{outline:2px solid #f3a33b;outline-offset:3px}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="n" aria-hidden="true">404</div>
+  <h1>This page didn’t make the final cut.</h1>
+  <p>The link may be outdated. The full portfolio is one click away.</p>
+  <a id="home" href="/">Back to the portfolio</a>
+</main>
+<script>
+  // Works for both user sites (username.github.io) and project sites (username.github.io/repo/).
+  (function () {
+    var h = location.hostname, seg = location.pathname.split("/").filter(Boolean)[0];
+    if (/\.github\.io$/.test(h) && seg && h.split(".")[0].toLowerCase() !== seg.toLowerCase()) {
+      document.getElementById("home").href = "/" + seg + "/";
+    }
+  })();
+</script>
+</body>
+</html>

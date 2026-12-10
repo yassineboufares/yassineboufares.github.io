@@ -1,0 +1,90 @@
+# Yassine Boufares — Portfolio
+
+Personal CV + portfolio website for **Yassine Boufares**, Video Editor & Motion Graphics Designer (Agadir, Morocco).
+
+Plain HTML / CSS / JavaScript — **no framework, no build step, no dependencies**. Hosted for free on GitHub Pages.
+
+---
+
+## 1. Add your two files (required once)
+
+| File | Put it here | Until then |
+|---|---|---|
+| Original portrait from your CV (do **not** edit or AI-retouch it) | `assets/yassine-boufares-portrait.png` | A "YB" monogram is shown |
+| Your CV as PDF | `assets/Yassine_Boufares_CV.pdf` | The button reads "CV available soon" |
+
+The names must match exactly. If your portrait is a `.jpg`, either rename it or change `portrait:` in `data/profile.js`.
+To adjust the crop (without editing the image), change `portraitPosition` in `data/profile.js` — e.g. `"50% 15%"` moves the frame up.
+
+## 2. Run it locally
+
+Requires [Node.js](https://nodejs.org) 18+.
+
+```bash
+npm start          # → http://localhost:5173
+npm run check      # validates data, the 22 projects, pages and links
+```
+
+(Opening `index.html` by double-click won't work — browsers block JS modules on `file://`. Always use `npm start`.)
+
+## 3. Deploy to GitHub Pages
+
+1. Create a new repository on GitHub (e.g. `portfolio`, or `yassineboufares.github.io` for the shortest URL).
+2. Push this folder:
+   ```bash
+   git remote add origin https://github.com/yassineboufares/<repo-name>.git
+   git push -u origin main
+   ```
+3. On GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+4. The workflow in `.github/workflows/pages.yml` runs the check and publishes. Your site will be at
+   `https://yassineboufares.github.io/<repo-name>/` (or `https://yassineboufares.github.io/` if the repo is named `yassineboufares.github.io`).
+
+Every push to `main` redeploys automatically. All paths are relative, so the site works at either URL.
+
+## 4. Update content — edit the data files only
+
+| What | File |
+|---|---|
+| Videos (all 22 + future ones) | `data/projects.js` |
+| Portfolio categories | `data/categories.js` |
+| Name, summary, metrics, contact, socials, languages, education, availability | `data/profile.js` |
+| Work timeline | `data/experience.js` |
+| Services | `data/services.js` |
+| Software scores & AI tools | `data/skills.js` |
+| Client testimonials | `data/testimonials.js` |
+
+### Add a new video
+
+Copy one line in `data/projects.js`, give it a unique `id`, the right `category` and paste the link:
+
+```js
+{ id: "yt-09", category: "youtube", title: "YouTube Edit 09", platform: "youtube", url: "https://youtu.be/XXXXXXXXXXX", description: "" },
+```
+
+- `category`: `"reels"`, `"motion-graphics"` or `"youtube"`
+- `platform`: `"instagram"`, `"vimeo"` or `"youtube"`
+- Player and thumbnail are generated automatically. Optional overrides: `embedUrl`, `thumbnail` (path to an image), `cleanUrl`.
+- To rename "Reel 01" etc., just change `title`. Add a `description` only when you have a real one.
+
+Run `npm run check`, then commit and push.
+
+## 5. How it works
+
+- **Videos stay on YouTube / Vimeo / Instagram.** Nothing is downloaded or re-hosted. Players load only when the visitor presses play (no autoplay, fast pages). If a player fails, the card shows a "Open on …" fallback instead of breaking.
+- **Vimeo 03:** the full supplied URL (with the `turnstile` parameter) is kept in data and used for the "Watch on Vimeo" link; the player uses the clean `https://vimeo.com/955023360`.
+- **Contact form:** GitHub Pages can't send email by itself, so the form opens the visitor's email app with the message pre-filled (stated clearly on the form). To receive messages directly, connect a service such as Formspree later.
+- **Category pages:** `portfolio/reels/`, `portfolio/motion-graphics/`, `portfolio/youtube/` — real pages with shareable URLs.
+
+## Structure
+
+```
+index.html                  Home (hero, about, experience, services, work, featured, testimonials, skills, contact)
+portfolio/<category>/       One page per portfolio category
+404.html                    Not-found page
+data/                       ← all editable content
+assets/css/styles.css       Design system (dark glassmorphism)
+assets/js/                  site.js (header/footer), home.js, category.js, embeds.js, icons.js
+assets/fonts/               Manrope (self-hosted, SIL OFL)
+assets/img/                 Favicon, Open Graph image
+scripts/                    check.mjs (validation), serve.mjs (local server)
+```
