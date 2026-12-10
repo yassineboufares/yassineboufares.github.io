@@ -67,7 +67,7 @@ npm run check      # validates data, the 22 projects, pages and links
    git push -u origin main
    ```
 3. On GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-4. The workflow in `.github/workflows/pages.yml` runs the check and publishes. Your site will be at
+4. GitHub publishes the site automatically from `main`; `.github/workflows/check.yml` validates every push. Your site will be at
    `https://yassineboufares.github.io/<repo-name>/` (or `https://yassineboufares.github.io/` if the repo is named `yassineboufares.github.io`).
 
 Every push to `main` redeploys automatically. All paths are relative, so the site works at either URL.

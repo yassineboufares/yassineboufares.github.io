@@ -1,0 +1,19 @@
+# GitHub Pages publishes this repository automatically from the main branch
+# (it is named yassineboufares.github.io). This workflow only checks the site.
+name: Check site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check data, pages and links
+        run: npm run check
