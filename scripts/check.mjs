@@ -36,6 +36,7 @@ for (const p of projects) {
     vimeo: /vimeo\.com\/\d+/,
     instagram: /instagram\.com\/(?:reel|p|tv)\/[A-Za-z0-9_-]+/,
   }[p.platform];
+  if (p.thumbnail && !/^https?:/.test(p.thumbnail) && !existsSync(join(root, p.thumbnail))) err(`${p.id}: thumbnail not found at ${p.thumbnail}`);
   if (!ok) err(`${p.id}: unknown platform "${p.platform}"`);
   else if (!ok.test(src)) err(`${p.id}: cannot extract a ${p.platform} id from ${src}`);
 }
@@ -91,6 +92,10 @@ for (const f of readdirSync(join(root, "assets/js"))) {
 // ── Owner-supplied assets ──────────────────────────────────
 if (!existsSync(join(root, profile.portrait))) warn(`Portrait not found — add the original CV portrait at ${profile.portrait} (a placeholder monogram is shown until then)`);
 if (!existsSync(join(root, profile.cv))) warn(`CV PDF not found — add it at ${profile.cv} (the Download CV button shows "CV available soon" until then)`);
+
+const liveReels = projects.filter((p) => p.platform === "instagram" && !p.thumbnail).length;
+if (liveReels) warn(`${liveReels} reel(s) use the live Instagram cover. For faster pages, add images to assets/thumbs/ and set \`thumbnail\` in data/projects.js`);
+for (const v of ["gsap.min.js", "ScrollTrigger.min.js"]) if (!existsSync(join(root, "assets/vendor", v))) err(`Missing assets/vendor/${v}`);
 
 // ── Report ─────────────────────────────────────────────────
 const counts = categories.map((c) => `${c.title}: ${projects.filter((p) => p.category === c.slug).length}`).join(" · ");

@@ -6,11 +6,23 @@ Plain HTML / CSS / JavaScript — **no framework, no build step, no dependencies
 
 ---
 
-## 1. Add your two files (required once)
+## Visual identity (v2)
+
+- **Colors:** deep blue `#123B83` (primary), royal blue `#1D4ED8`, golden yellow `#F5C928` (accent), charcoal `#111318`, warm white `#F3F3EF` — defined at the top of `assets/css/styles.css`.
+- **Amazigh geometry:** original line glyphs inspired by Tifinagh (ⵣ yaz, ⵙ yas, ⵅ, ⵜ) and rug motifs, in `assets/js/amazigh.js`. Used for the low-opacity hero pattern, section dividers, the portrait frame's stepped corners and a few animated shapes.
+- **Motion system:** `assets/js/motion.js` (GSAP + ScrollTrigger, vendored in `assets/vendor/`): kinetic name, portrait wipe reveal, word-by-word heading reveals, masked media, drawing dividers, subtle parallax, magnetic buttons on desktop. Everything turns off for visitors who prefer reduced motion.
+- **Motion craft:** five live micro-demos (kinetic type, 2D motion, shapes, transitions, storytelling) in the Work section.
+
+## Reel thumbnails
+
+Each reel shows its own cover inside its card. By default this comes from the official Instagram embed.
+For faster loading, add cover images to `assets/thumbs/` and set `thumbnail` in `data/projects.js` (see `assets/thumbs/README.md`).
+
+## 1. Add your files
 
 | File | Put it here | Until then |
 |---|---|---|
-| Original portrait from your CV (do **not** edit or AI-retouch it) | `assets/yassine-boufares-portrait.png` | A "YB" monogram is shown |
+| Original portrait (already added — kept untouched; resized WebP copies in `assets/img/` load first) | `assets/yassine-boufares-portrait.png` | A "YB" monogram is shown |
 | Your CV as PDF | `assets/Yassine_Boufares_CV.pdf` | The button reads "CV available soon" |
 
 The names must match exactly. If your portrait is a `.jpg`, either rename it or change `portrait:` in `data/profile.js`.

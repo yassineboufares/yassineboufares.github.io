@@ -42,26 +42,37 @@ export function resolve(project) {
 
 const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-/** Markup for one video card. */
+/** Instagram reels without a local `thumbnail` show their own cover via the live embed. */
+export const isLiveReel = (p) => p.platform === "instagram" && !p.thumbnail;
+
+/** Markup for one video card. Thumbnail always lives inside its own card. */
 export function videoCard(project, index, { large = false } = {}) {
   const { thumb, label } = resolve(project);
   const vertical = project.platform === "instagram";
+  const live = isLiveReel(project);
   const num = String(index + 1).padStart(2, "0");
+  const media = live
+    ? `<div class="video-media is-live" data-platform="instagram" data-mask>
+        <div class="embed-state embed-loading"><span class="spinner" aria-hidden="true"></span><span>Loading reel…</span></div>
+        <span class="live-num" aria-hidden="true">${num}</span>
+      </div>`
+    : `<div class="video-media" data-platform="${project.platform}" data-mask>
+        <button class="video-trigger" type="button" aria-label="Play ${esc(project.title)} (${label} player)">
+          ${thumb ? `<img class="video-thumb" src="${esc(thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ""}
+          <span class="video-poster" aria-hidden="true">
+            <span class="poster-platform">${icons[project.platform] || ""}</span>
+            <span class="poster-num">${num}</span>
+          </span>
+          ${project.platform === "youtube" ? `<span class="hover-frames" aria-hidden="true"><i></i><i></i><i></i></span>` : ""}
+          <span class="play-btn" aria-hidden="true">${icons.play}</span>
+        </button>
+      </div>`;
   return `
   <article class="video-card glass reveal ${vertical ? "is-vertical" : ""} ${large ? "is-large" : ""}" data-id="${esc(project.id)}">
-    <div class="video-media" data-platform="${project.platform}">
-      <button class="video-trigger" type="button" aria-label="Play ${esc(project.title)} (${label} player)">
-        ${thumb ? `<img class="video-thumb" src="${esc(thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ""}
-        <span class="video-poster" aria-hidden="true">
-          <span class="poster-platform">${icons[project.platform] || ""}</span>
-          <span class="poster-num">${num}</span>
-        </span>
-        <span class="play-btn" aria-hidden="true">${icons.play}</span>
-      </button>
-    </div>
+    ${media}
     <div class="video-meta">
       <div>
-        <p class="video-kicker">${label}${vertical ? " · Reel" : ""}</p>
+        <p class="video-kicker"><span class="vk-num">${num}</span> ${label}${vertical ? " · Reel" : ""}</p>
         <h3 class="video-title">${esc(project.title)}</h3>
         ${project.description ? `<p class="video-desc">${esc(project.description)}</p>` : ""}
       </div>
@@ -79,12 +90,14 @@ export function initEmbeds(root, projects) {
     const project = byId[card.dataset.id];
     if (!project) return;
     const media = card.querySelector(".video-media");
+    if (isLiveReel(project)) { lazyLiveReel(media, project); return; }
     const img = card.querySelector(".video-thumb");
     if (img) {
       img.addEventListener("load", () => media.classList.add("has-thumb"));
       img.addEventListener("error", () => img.remove());
     }
     if (project.platform === "vimeo") lazyVimeoThumb(media, project);
+    if (project.platform === "youtube") hoverFrames(media, project);
     card.querySelector(".video-trigger").addEventListener("click", () => load(media, project));
   });
 }
@@ -98,6 +111,67 @@ const vimeoThumbObserver = "IntersectionObserver" in window
       });
     }, { rootMargin: "300px" })
   : null;
+
+/* Live Instagram cover: the official embed, cropped to its 9:16 media area,
+   inserted only when the card approaches the viewport. */
+const liveObserver = "IntersectionObserver" in window
+  ? new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      liveObserver.unobserve(e.target);
+      e.target._mount?.();
+    }), { rootMargin: "400px 0px" })
+  : null;
+
+function lazyLiveReel(media, project) {
+  const { embed, label } = resolve(project);
+  media._mount = () => {
+    const frame = document.createElement("iframe");
+    frame.src = embed;
+    frame.title = `${project.title} — ${label} reel`;
+    frame.loading = "lazy";
+    frame.setAttribute("scrolling", "no");
+    frame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; clipboard-write");
+    frame.setAttribute("allowfullscreen", "");
+    frame.className = "live-frame";
+    const timeout = setTimeout(() => !media.classList.contains("is-ready") && fail(media, project), 20000);
+    frame.addEventListener("load", () => {
+      clearTimeout(timeout);
+      media.classList.add("is-ready");
+      media.querySelector(".embed-loading")?.remove();
+    });
+    media.append(frame);
+  };
+  liveObserver ? liveObserver.observe(media) : media._mount();
+}
+
+/* YouTube hover preview: cycle through the video's own auto-generated frames. */
+function hoverFrames(media, project) {
+  const id = youtubeId(project.cleanUrl || project.url);
+  const holder = media.querySelector(".hover-frames");
+  if (!id || !holder || !window.matchMedia("(hover: hover)").matches) return;
+  let timer = null, loaded = false, i = 0;
+  const frames = holder.querySelectorAll("i");
+  const start = () => {
+    if (media.classList.contains("is-playing")) return;
+    if (!loaded) {
+      frames.forEach((f, k) => {
+        const im = new Image();
+        im.onload = () => { f.style.backgroundImage = `url("${im.src}")`; f.classList.add("ok"); };
+        im.src = `https://i.ytimg.com/vi/${id}/hq${k + 1}.jpg`;
+      });
+      loaded = true;
+    }
+    media.classList.add("is-previewing");
+    const step = () => { frames.forEach((f, k) => f.classList.toggle("on", k === i % 3)); i++; };
+    step();
+    timer = setInterval(step, 700);
+  };
+  const stop = () => { clearInterval(timer); media.classList.remove("is-previewing"); frames.forEach((f) => f.classList.remove("on")); };
+  const trigger = media.querySelector(".video-trigger");
+  trigger.addEventListener("pointerenter", start);
+  trigger.addEventListener("pointerleave", stop);
+  trigger.addEventListener("click", stop);
+}
 
 function lazyVimeoThumb(media, project) {
   media._loadThumb = async () => {
