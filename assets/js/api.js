@@ -1,5 +1,5 @@
 /**
- * Minimal Supabase client (REST + Auth + Edge Functions) using fetch — no SDK needed.
+ * Minimal Supabase client (REST + Auth) using fetch — no SDK needed.
  * Only the public anon key is used in the browser; RLS policies decide what it can do.
  */
 import { config } from "../../data/config.js";
@@ -16,7 +16,7 @@ const headers = (token, extra = {}) => ({
 });
 
 /** Columns that anonymous visitors may read (matches the column GRANT in the migration). */
-export const PUBLIC_COLUMNS = "id,created_at,name,company,rating,service,original_text,original_lang,text_ar,text_fr,text_en,translation_status";
+export const PUBLIC_COLUMNS = "id,created_at,name,country,rating,body,lang,text_ar,text_fr,text_en";
 
 export class ApiError extends Error {
   constructor(status, body) { super(body?.message || body?.error || `HTTP ${status}`); this.status = status; this.body = body; }
@@ -34,8 +34,13 @@ async function request(path, opts = {}) {
 export function fetchApprovedReviews() {
   return request(`/rest/v1/reviews?select=${PUBLIC_COLUMNS}&status=eq.approved&order=created_at.desc&limit=300`, { headers: headers() });
 }
-export function submitReview(payload) {
-  return request(`/functions/v1/submit-review`, { method: "POST", headers: headers(), body: JSON.stringify(payload) });
+/** Public insert (RLS: visitors may insert, never update/delete). The database trigger validates it. */
+export function submitReview({ name, country, rating, body, lang, hp, form_ms }) {
+  return request(`/rest/v1/reviews`, {
+    method: "POST",
+    headers: headers(null, { Prefer: "return=minimal" }),
+    body: JSON.stringify({ name, country: country || null, rating, body, lang, hp: hp || null, form_ms }),
+  });
 }
 
 /* ── Admin (authenticated) ────────────────────────────── */
@@ -80,7 +85,4 @@ export async function updateReview(id, patch) {
 }
 export async function deleteReview(id) {
   return request(`/rest/v1/reviews?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", headers: headers(await token()) });
-}
-export async function retranslate(id) {
-  return request(`/functions/v1/translate-review`, { method: "POST", headers: headers(await token()), body: JSON.stringify({ id }) });
 }

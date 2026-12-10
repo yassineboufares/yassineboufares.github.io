@@ -13,7 +13,6 @@ const cat = categories.find((c) => c.slug === slug);
 const items = projects.filter((p) => p.category === slug);
 const platformSocial = profile.social.find((s) => s.label === cat.platform);
 const main = document.getElementById("category");
-const DISCIPLINES = [["kinetic", "tee"], ["mg", "yas"], ["shapes", "rhombus"], ["trans", "zigzag"], ["story", "arch"]];
 
 function render({ instant = false } = {}) {
   if (instant) resetMotion();
@@ -41,10 +40,6 @@ function render({ instant = false } = {}) {
         </div>
         ${platformSocial ? `<a class="btn btn-glass reveal" href="${esc(platformSocial.url)}" target="_blank" rel="noopener noreferrer">${icons[platformSocial.id]} <span class="btn-label">${t("cat.more", { platform: cat.platform })}</span><span class="sr-only">${t("newtab")}</span></a>` : ""}
       </div>
-      ${slug === "motion-graphics" ? `
-      <ul class="discipline-strip reveal" role="list" aria-label="${t("cat.disciplines")}">
-        ${DISCIPLINES.map(([k, g]) => `<li>${glyph(g, { size: 18, stroke: 2.4 })}${t("craft." + k)}</li>`).join("")}
-      </ul>` : ""}
       <nav class="cat-tabs glass reveal" aria-label="${t("cat.tabs")}">
         <ul role="list">
           ${categories.map((c) => `<li><a href="${ROOT}portfolio/${c.slug}/" ${c.slug === slug ? 'aria-current="page"' : ""}>

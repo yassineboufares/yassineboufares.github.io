@@ -99,7 +99,7 @@ function renderAbout() {
   $("#about").innerHTML = `
   <div class="container about-grid">
     <span class="section-glyph" data-parallax="0.4" aria-hidden="true">${glyph("yaz", { size: 180, stroke: 0.7 })}</span>
-    ${head("01", "about.kicker", "about.title")}
+    ${head("04", "about.kicker", "about.title")}
     <div class="about-body glass reveal">
       <p class="about-text">${esc(L(profile.summary))}</p>
       <ul class="about-facts" role="list">
@@ -115,7 +115,7 @@ function renderAbout() {
 function renderExperience() {
   $("#experience").innerHTML = `
   <div class="container">
-    ${head("02", "exp.kicker", "exp.title")}
+    ${head("05", "exp.kicker", "exp.title")}
     <ol class="timeline" role="list">
       ${[...experience].reverse().map((x, i) => `
         <li class="timeline-item reveal ${i === 0 ? "is-latest" : ""}">
@@ -130,61 +130,80 @@ function renderExperience() {
   </div>`;
 }
 
-/* ── SERVICES ──────────────────────────────────────────── */
+/* ── SERVICES — available today ───────────────────────── */
 function renderServices() {
+  const proofHref = (p) => p === "featured" ? "#featured" : p ? `${ROOT}portfolio/${p}/` : "#work";
+  const proofLabel = (p) => p ? t("svc.proof") : t("svc.proofAll");
   $("#services").innerHTML = `
   <div class="textile-band" aria-hidden="true"></div>
   <div class="container">
-    ${head("03", "svc.kicker", "svc.title")}
+    <header class="section-head section-head-row">
+      <div>
+        <p class="kicker"><span class="kicker-num">01</span>${t("svc.kicker")}</p>
+        <h2 data-split>${t("svc.title")}</h2>
+      </div>
+      <div class="svc-head-side">
+        <p class="status-pill status-live"><i aria-hidden="true"></i>${t("svc.available")}</p>
+        <p class="section-note">${t("svc.note")}</p>
+      </div>
+    </header>
     <ul class="services-grid" role="list">
-      ${services.map((s, i) => `
+      ${services.map((x, i) => `
         <li class="service-card glass reveal">
           <span class="service-num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
-          <span class="service-icon" aria-hidden="true">${icons[s.icon] || ""}</span>
-          <h3>${esc(L(s.title))}</h3>
-          <p>${esc(L(s.text))}</p>
+          <span class="service-icon" aria-hidden="true">${icons[x.icon] || ""}</span>
+          <h3>${esc(L(x.title))}</h3>
+          <p>${esc(L(x.text))}</p>
+          <a class="text-link service-proof" href="${proofHref(x.proof)}">${proofLabel(x.proof)} ${icons.arrow}</a>
         </li>`).join("")}
     </ul>
+    <div class="svc-cta reveal">
+      <p>${t("svc.ctaText")}</p>
+      <div class="svc-cta-actions">
+        <a class="btn btn-primary" href="#contact"><span class="btn-label">${t("svc.cta")}</span> ${icons.arrow}</a>
+        <a class="btn btn-glass" href="${contact.whatsapp}" target="_blank" rel="noopener noreferrer">${icons.whatsapp} <span class="btn-label">${t("contact.whatsapp")}</span>${nt()}</a>
+      </div>
+    </div>
   </div>`;
 }
 
-/* ── WORK: motion craft + category entry points ───────── */
-function craftTiles() {
-  const tiles = [
-    { key: "kinetic", demo: `<div class="demo demo-kinetic" dir="ltr" aria-hidden="true">${[..."MOTION"].map((c, i) => `<span style="--i:${i}">${c}</span>`).join("")}</div>` },
-    { key: "mg", demo: `<div class="demo demo-mg" aria-hidden="true"><span class="ball"></span><span class="shadow"></span><span class="floor"></span><span class="sq"></span></div>` },
-    { key: "shapes", demo: `<div class="demo demo-shapes" aria-hidden="true">${glyph("yas", { size: 64, stroke: 1.5, cls: "s1" })}${glyph("rhombus", { size: 64, stroke: 1.5, cls: "s2" })}${glyph("tri", { size: 64, stroke: 1.5, cls: "s3" })}</div>` },
-    { key: "trans", demo: `<div class="demo demo-trans" dir="ltr" aria-hidden="true"><span class="sc sc-a">A</span><span class="sc sc-b">B</span><span class="bar"></span></div>` },
-    { key: "story", demo: `<div class="demo demo-story" dir="ltr" aria-hidden="true"><span class="fr"><i></i></span><span class="fr"><i></i></span><span class="fr"><i></i></span><span class="tl"><b></b></span></div>` },
-  ];
-  return tiles.map((tile, i) => `
-    <li class="craft-tile glass reveal" data-craft="${tile.key}">
-      <div class="craft-stage">${tile.demo}</div>
-      <div class="craft-body">
-        <p class="craft-num">${String(i + 1).padStart(2, "0")}</p>
-        <h3>${t("craft." + tile.key)}</h3>
-        <p>${t("craft." + tile.key + "Text")}</p>
+/* ── HUMAI — future direction (not an available service) ── */
+function renderHumai() {
+  const items = ["humai.i1", "humai.i2", "humai.i3", "humai.i4"];
+  const pillars = ["humai.p1", "humai.p2", "humai.p3", "humai.p4"];
+  $("#humai").innerHTML = `
+  <div class="container">
+    <div class="humai reveal" aria-labelledby="humai-title">
+      <div class="humai-grid-bg" aria-hidden="true"></div>
+      <div class="humai-top">
+        <p class="kicker"><span class="kicker-num">03</span>${t("humai.kicker")}</p>
+        <p class="status-pill status-soon"><i aria-hidden="true"></i>${t("humai.status")}</p>
       </div>
-    </li>`).join("");
+      <p class="humai-word" dir="ltr" aria-hidden="true">HUM<span>AI</span></p>
+      <h2 id="humai-title" data-split>${t("humai.title")}</h2>
+      <p class="humai-lead">${t("humai.lead")}</p>
+      <ul class="humai-pillars" role="list">
+        ${pillars.map((k) => `<li>${t(k)}</li>`).join(`<li class="plus" aria-hidden="true">+</li>`)}
+      </ul>
+      <div class="humai-future">
+        <p class="humai-sub">${t("humai.futureTitle")}</p>
+        <ul class="humai-items" role="list">
+          ${items.map((k, i) => `<li><span class="humai-n">${String(i + 1).padStart(2, "0")}</span><span>${t(k)}</span><em>${t("humai.planned")}</em></li>`).join("")}
+        </ul>
+      </div>
+      <p class="humai-note">${icons.alert} ${t("humai.note")} <a class="inline-link" href="#services">${t("humai.noteLink")}</a></p>
+    </div>
+  </div>`;
 }
 
+/* ── WORK: portfolio categories (evidence of the services) ─ */
 function renderWork() {
   const ytThumbs = projects.filter((p) => p.platform === "youtube").slice(0, 4).map((p) => resolve(p).thumb);
-  const craftLink = `<a class="inline-link" href="${ROOT}portfolio/motion-graphics/">${t("craft.link")}</a>`;
   $("#work").innerHTML = `
   <div class="container">
-    <div class="craft" data-anchor="craft">
-      <header class="craft-head">
-        <p class="kicker"><span class="kicker-num">04</span>${t("craft.kicker")}</p>
-        <h2 data-split>${t("craft.title")}</h2>
-        <p class="section-note">${t("craft.note", { link: craftLink })}</p>
-      </header>
-      <ul class="craft-grid" role="list">${craftTiles()}</ul>
-    </div>
-    <div class="tz-divider tz-divider-inner"></div>
     <header class="section-head section-head-row" data-anchor="selected">
       <div>
-        <p class="kicker"><span class="kicker-num">05</span>${t("work.kicker")}</p>
+        <p class="kicker"><span class="kicker-num">02</span>${t("work.kicker")}</p>
         <h2 data-split>${t("work.title")}</h2>
       </div>
       <p class="section-note">${t("work.note", { n: projects.length })}</p>
@@ -393,16 +412,6 @@ function renderContact() {
   });
 }
 
-/* ── Craft demos only run while visible ────────────────── */
-let craftIO;
-function initCraftPlayback() {
-  const tiles = document.querySelectorAll(".craft-tile");
-  if (!("IntersectionObserver" in window)) { tiles.forEach((x) => x.classList.add("is-running")); return; }
-  craftIO?.disconnect();
-  craftIO = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle("is-running", e.isIntersecting)), { threshold: 0.2 });
-  tiles.forEach((x) => craftIO.observe(x));
-}
-
 /* ── Fit the hero name to the available width ──────────── */
 function fitName() {
   const h1 = $(".hero-title");
@@ -425,8 +434,8 @@ document.fonts?.ready.then(fitName);
 /* ── Render ────────────────────────────────────────────── */
 function render({ instant = false } = {}) {
   if (instant) resetMotion();
-  renderHero(); renderAbout(); renderExperience(); renderServices(); renderWork();
-  renderFeatured(); renderTestimonials(); renderSkills(); renderContact();
+  renderHero(); renderServices(); renderWork(); renderFeatured(); renderHumai();
+  renderAbout(); renderExperience(); renderTestimonials(); renderSkills(); renderContact();
   fitName();
   initDividers();
   heroIntro($("#hero"), { instant });
@@ -434,7 +443,6 @@ function render({ instant = false } = {}) {
   animateScope(document, { instant });
   initScrollSpy();
   initCvButtons();
-  initCraftPlayback();
 }
 
 render();

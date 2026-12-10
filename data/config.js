@@ -1,15 +1,14 @@
 /**
- * REVIEWS BACKEND (Supabase) — public configuration only.
+ * PUBLIC REVIEWS (Supabase Free — no credit card) — public configuration only.
  *
- * The anon key is designed to be public: it only allows what the database's
- * Row Level Security policies allow (read approved reviews). Never put the
- * service-role key or any translation API key here — those live only in
- * Supabase Edge Function secrets. See supabase/README.md.
+ * The anon / publishable key is designed to be public: the database's Row Level
+ * Security only lets visitors read published reviews and add new ones.
+ * NEVER put the service_role / secret key here. See supabase/README.md.
  *
- * Leave these empty until your Supabase project is set up:
- * the site then shows the existing testimonials and says reviews open soon.
+ * Leave empty until your Supabase project exists: the site then says reviews are
+ * being set up and never shows fake ratings.
  */
 export const config = {
   supabaseUrl: "",      // e.g. "https://abcdefghijkl.supabase.co"
-  supabaseAnonKey: "",  // Project Settings → API → anon public key
+  supabaseAnonKey: "",  // Project Settings → API → anon / publishable key
 };

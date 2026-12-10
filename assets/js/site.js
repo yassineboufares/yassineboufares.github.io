@@ -16,7 +16,7 @@ const page = document.body.dataset.page;
 const isHome = page === "home";
 const sectionHref = (id) => (isHome ? `#${id}` : `${ROOT}index.html#${id}`);
 
-const NAV = ["about", "experience", "services", "work", "reviews", "contact"];
+const NAV = ["services", "work", "humai", "about", "experience", "reviews", "contact"];
 const navTarget = (id) => (id === "reviews" ? "testimonials" : id);
 
 export const socialLinks = (cls = "social") => `
@@ -132,7 +132,7 @@ document.addEventListener("keydown", (e) => {
   const header = document.getElementById("site-header");
   if (e.key === "Escape" && menuOpen) { header._setOpen?.(false); header.querySelector(".menu-toggle")?.focus(); }
 });
-window.matchMedia("(min-width: 900px)").addEventListener("change", (e) => e.matches && document.getElementById("site-header")._setOpen?.(false));
+window.matchMedia("(min-width: 1100px)").addEventListener("change", (e) => e.matches && document.getElementById("site-header")._setOpen?.(false));
 const onScroll = () => document.getElementById("site-header")?.classList.toggle("is-scrolled", window.scrollY > 12);
 window.addEventListener("scroll", onScroll, { passive: true });
 

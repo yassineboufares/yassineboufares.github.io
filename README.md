@@ -13,10 +13,15 @@ Plain HTML / CSS / JavaScript — **no framework, no build step, no dependencies
 - Switching re-renders the page in place — no reload, same scroll position.
 - Interface strings: `assets/js/i18n.js`. Content: the data files use `{ en, fr, ar }` for every text field.
 
-## Client reviews
+## Services first, then HUMAI
 
-Visitors can leave a star rating (0–5, half stars) and a review without an account. Reviews are **pending** until you approve them at `/admin/` (not linked anywhere). Each review is translated automatically once into the two other languages; visitors see their language with a "Show original" option.
-This needs a free Supabase project — **follow `supabase/README.md`**. Until then the site shows the existing testimonials and "Online reviews will open soon".
+- **Services** (available now) come right after the hero — edit `data/services.js`; each links to real examples (`proof`).
+- **HUMAI** is a separate future section (Coming soon — 2027) after the portfolio — text in `assets/js/i18n.js` (`humai.*`). It is deliberately not presented as a bookable service.
+
+## Client reviews (free)
+
+Visitors leave a name, optional country, 1–5 stars and a review — no account. Reviews are stored in **Supabase Free** (no credit card) and published immediately; the database validates input, blocks spam and rate-limits. Optional private `/admin/` page to hide/delete or add translations.
+**Setup: follow `supabase/README.md`** (one SQL paste + two values in `data/config.js`). Until then the site says reviews are being set up and never shows fake ratings.
 
 ## Visual identity (v2)
 
@@ -49,7 +54,6 @@ Requires [Node.js](https://nodejs.org) 18+.
 ```bash
 npm start          # → http://localhost:5173
 npm run check      # validates data, the 22 projects, pages and links
-npm run test:edge  # unit tests for the review server functions
 ```
 
 (Opening `index.html` by double-click won't work — browsers block JS modules on `file://`. Always use `npm start`.)
@@ -115,8 +119,8 @@ assets/css/styles.css       Design system (dark glassmorphism)
 assets/js/                  site.js (header/footer), home.js, category.js, embeds.js, icons.js,
                             i18n.js (languages), reviews.js, api.js (Supabase), admin.js, motion.js, amazigh.js
 admin/                      Private review moderation page
-supabase/                   Database migration + Edge Functions for reviews (see supabase/README.md)
-tests/                      Edge Function, database (SQL) and browser tests
+supabase/                   Database migration for reviews (see supabase/README.md)
+tests/                      Database (SQL) and browser tests
 assets/fonts/               Manrope (self-hosted, SIL OFL)
 assets/img/                 Favicon, Open Graph image
 scripts/                    check.mjs (validation), serve.mjs (local server)

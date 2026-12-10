@@ -3,7 +3,7 @@
  * Security is enforced by Supabase (Auth + Row Level Security), not by this page:
  * without an administrator account, every request here is refused by the database.
  */
-import { configured, session, signIn, signOut, isAdmin, listReviews, updateReview, deleteReview, retranslate } from "./api.js";
+import { configured, session, signIn, signOut, isAdmin, listReviews, updateReview, deleteReview } from "./api.js";
 import { t, lang, fmtDate } from "./i18n.js";
 import { langSwitch, esc } from "./site.js";
 import { setLang } from "./i18n.js";
@@ -68,16 +68,15 @@ function counts() {
 }
 
 function card(r) {
-  const orig = r.original_lang || "en";
+  const orig = r.lang || "en";
   const others = ["ar", "fr", "en"].filter((l) => l !== orig);
   return `
   <article class="admin-card glass" data-id="${esc(r.id)}" data-status="${r.status}">
     <header class="admin-card-head">
       <div>
         <p class="admin-status s-${r.status}">${t("adm." + r.status)}</p>
-        <h3 dir="auto">${esc(r.name)}${r.company ? ` <small dir="auto">· ${esc(r.company)}</small>` : ""}</h3>
-        <p class="admin-meta">${starsHTML(r.rating, { size: 15 })} <b dir="ltr">${r.rating}/5</b> · ${r.service ? esc(r.service) + " · " : ""}<time datetime="${esc(r.created_at)}">${fmtDate(r.created_at)}</time> · ${t("adm.trStatus", { s: esc(r.translation_status) })}</p>
-        ${r.translation_error ? `<p class="admin-meta warn">${esc(r.translation_error)}</p>` : ""}
+        <h3 dir="auto">${esc(r.name)}${r.country ? ` <small dir="auto">· ${esc(r.country)}</small>` : ""}</h3>
+        <p class="admin-meta">${starsHTML(r.rating, { size: 15 })} <b dir="ltr">${r.rating}/5</b> · <time datetime="${esc(r.created_at)}">${fmtDate(r.created_at)}</time></p>
       </div>
       <div class="admin-actions">
         ${r.status !== "approved" ? `<button class="btn btn-primary btn-sm" data-act="approve"><span class="btn-label">${t("adm.approve")}</span></button>` : ""}
@@ -88,20 +87,20 @@ function card(r) {
     <div class="admin-fields">
       <div class="field-row">
         <div class="field"><label>${t("rf.name")}</label><input data-f="name" value="${esc(r.name)}" dir="auto"></div>
-        <div class="field"><label>${t("rf.company")}</label><input data-f="company" value="${esc(r.company || "")}" dir="auto"></div>
+        <div class="field"><label>${t("rf.country")}</label><input data-f="country" value="${esc(r.country || "")}" dir="auto"></div>
       </div>
       <div class="field-row">
-        <div class="field"><label>${t("rf.rating")}</label><input data-f="rating" type="number" min="0" max="5" step="0.5" value="${r.rating}" dir="ltr"></div>
+        <div class="field"><label>${t("rf.rating")}</label><input data-f="rating" type="number" min="1" max="5" step="1" value="${r.rating}" dir="ltr"></div>
         <div class="field"><label>${t("lang.label")}</label>
-          <select data-f="original_lang">${["ar", "fr", "en"].map((l) => `<option value="${l}" ${l === orig ? "selected" : ""}>${LANG_NAME(l)}</option>`).join("")}</select></div>
+          <select data-f="lang">${["ar", "fr", "en"].map((l) => `<option value="${l}" ${l === orig ? "selected" : ""}>${LANG_NAME(l)}</option>`).join("")}</select></div>
       </div>
       <div class="field"><label>${t("adm.original", { lang: LANG_NAME(orig) })}</label>
-        <textarea data-f="original_text" rows="4" dir="auto" lang="${orig}">${esc(r.original_text)}</textarea></div>
+        <textarea data-f="body" rows="4" dir="auto" lang="${orig}">${esc(r.body)}</textarea></div>
+      <p class="admin-meta">${t("adm.manualTr")}</p>
       ${others.map((l) => `
       <div class="field"><label>${t("adm.translation", { lang: LANG_NAME(l) })}</label>
-        <textarea data-f="text_${l}" rows="4" dir="${l === "ar" ? "rtl" : "ltr"}" lang="${l}">${esc(r["text_" + l] || "")}</textarea></div>`).join("")}
+        <textarea data-f="text_${l}" rows="3" dir="${l === "ar" ? "rtl" : "ltr"}" lang="${l}">${esc(r["text_" + l] || "")}</textarea></div>`).join("")}
       <div class="form-actions">
-        <button class="btn btn-glass btn-sm" data-act="retranslate"><span class="btn-label">${t("adm.retranslate")}</span></button>
         <button class="btn btn-primary btn-sm" data-act="save"><span class="btn-label">${t("adm.save")}</span></button>
       </div>
     </div>
@@ -151,24 +150,16 @@ async function act(el, action, btn) {
       const patch = {};
       el.querySelectorAll("[data-f]").forEach((f) => {
         const k = f.dataset.f;
-        let v = f.value;
-        if (k === "rating") v = Math.round(Number(v) * 2) / 2;
-        else v = v.trim() || (k === "company" ? null : v.trim());
+        let v = f.value.trim();
+        if (k === "rating") v = Math.max(1, Math.min(5, Math.round(Number(v))));
+        else if (k === "country" || k.startsWith("text_")) v = v || null;
         if (String(v ?? "") !== String(r[k] ?? "")) patch[k] = v;
       });
-      // Keep the original-language column in sync with the original text.
-      const ol = patch.original_lang || r.original_lang;
-      if (patch.original_text || patch.original_lang) patch["text_" + ol] = patch.original_text ?? r.original_text;
-      if (Object.keys(patch).some((k) => k.startsWith("text_"))) patch.translation_status = "manual";
       if (Object.keys(patch).length) {
         const [updated] = await updateReview(id, patch);
         Object.assign(r, updated);
       }
       message = t("adm.saved");
-    } else if (action === "retranslate") {
-      const res = await retranslate(id);
-      Object.assign(r, res);
-      message = t("adm.trStatus", { s: res.translation_status });
     }
   } catch (e) {
     if (e.status === 401) { session.clear(); return loginView(); }

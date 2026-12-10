@@ -1,8 +1,0 @@
-# Edge Functions do their own checks (validation, rate limits, admin verification),
-# so the gateway JWT check is off — this also makes them work with the new
-# publishable API keys, which are not JWTs.
-[functions.submit-review]
-verify_jwt = false
-
-[functions.translate-review]
-verify_jwt = false
