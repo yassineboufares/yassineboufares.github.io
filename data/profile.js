@@ -56,7 +56,7 @@ export const profile = {
     email: "yassineboufares0@gmail.com",
     phoneDisplay: "0656094000",
     phoneHref: "tel:+212656094000",
-    whatsapp: "https://wa.me/212656090400",
+    whatsapp: "https://wa.me/212656094000",
   },
 
   social: [
