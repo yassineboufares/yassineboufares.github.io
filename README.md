@@ -6,8 +6,22 @@ Plain HTML / CSS / JavaScript — **no framework, no build step, no dependencies
 
 ---
 
+## Languages (English · Français · العربية)
+
+- Switcher in the header (and mobile menu). The choice is saved in the browser and kept on return visits.
+- Arabic switches the whole layout to right-to-left and uses Arabic fonts (Noto Kufi Arabic for headings, IBM Plex Sans Arabic for text).
+- Switching re-renders the page in place — no reload, same scroll position.
+- Interface strings: `assets/js/i18n.js`. Content: the data files use `{ en, fr, ar }` for every text field.
+
+## Client reviews
+
+Visitors can leave a star rating (0–5, half stars) and a review without an account. Reviews are **pending** until you approve them at `/admin/` (not linked anywhere). Each review is translated automatically once into the two other languages; visitors see their language with a "Show original" option.
+This needs a free Supabase project — **follow `supabase/README.md`**. Until then the site shows the existing testimonials and "Online reviews will open soon".
+
 ## Visual identity (v2)
 
+- **Typography (v3):** Syne for display headings and the hero name, Inter for text (self-hosted in `assets/fonts/`).
+- **Textures (v3):** Atlas-style topographic lines (`assets/img/topo.svg`, generated), Amazigh textile motifs (`textile.svg`) and zellige star geometry (`zellige.svg`) at very low opacity.
 - **Colors:** deep blue `#123B83` (primary), royal blue `#1D4ED8`, golden yellow `#F5C928` (accent), charcoal `#111318`, warm white `#F3F3EF` — defined at the top of `assets/css/styles.css`.
 - **Amazigh geometry:** original line glyphs inspired by Tifinagh (ⵣ yaz, ⵙ yas, ⵅ, ⵜ) and rug motifs, in `assets/js/amazigh.js`. Used for the low-opacity hero pattern, section dividers, the portrait frame's stepped corners and a few animated shapes.
 - **Motion system:** `assets/js/motion.js` (GSAP + ScrollTrigger, vendored in `assets/vendor/`): kinetic name, portrait wipe reveal, word-by-word heading reveals, masked media, drawing dividers, subtle parallax, magnetic buttons on desktop. Everything turns off for visitors who prefer reduced motion.
@@ -35,6 +49,7 @@ Requires [Node.js](https://nodejs.org) 18+.
 ```bash
 npm start          # → http://localhost:5173
 npm run check      # validates data, the 22 projects, pages and links
+npm run test:edge  # unit tests for the review server functions
 ```
 
 (Opening `index.html` by double-click won't work — browsers block JS modules on `file://`. Always use `npm start`.)
@@ -63,7 +78,9 @@ Every push to `main` redeploys automatically. All paths are relative, so the sit
 | Work timeline | `data/experience.js` |
 | Services | `data/services.js` |
 | Software scores & AI tools | `data/skills.js` |
-| Client testimonials | `data/testimonials.js` |
+| Client testimonials (earlier, without stars) | `data/testimonials.js` |
+| Reviews backend connection (public URL + key) | `data/config.js` |
+| Interface text in 3 languages | `assets/js/i18n.js` |
 
 ### Add a new video
 
@@ -95,7 +112,11 @@ portfolio/<category>/       One page per portfolio category
 404.html                    Not-found page
 data/                       ← all editable content
 assets/css/styles.css       Design system (dark glassmorphism)
-assets/js/                  site.js (header/footer), home.js, category.js, embeds.js, icons.js
+assets/js/                  site.js (header/footer), home.js, category.js, embeds.js, icons.js,
+                            i18n.js (languages), reviews.js, api.js (Supabase), admin.js, motion.js, amazigh.js
+admin/                      Private review moderation page
+supabase/                   Database migration + Edge Functions for reviews (see supabase/README.md)
+tests/                      Edge Function, database (SQL) and browser tests
 assets/fonts/               Manrope (self-hosted, SIL OFL)
 assets/img/                 Favicon, Open Graph image
 scripts/                    check.mjs (validation), serve.mjs (local server)

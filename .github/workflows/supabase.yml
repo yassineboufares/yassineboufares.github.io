@@ -1,0 +1,48 @@
+# Deploys the reviews backend to YOUR Supabase project.
+# Run it from GitHub: Actions → "Deploy Supabase backend" → Run workflow.
+# Needs these repository secrets (Settings → Secrets and variables → Actions):
+#   SUPABASE_ACCESS_TOKEN  – supabase.com → Account → Access Tokens
+#   SUPABASE_PROJECT_REF   – the id in your project URL (https://<ref>.supabase.co)
+#   SUPABASE_DB_PASSWORD   – the database password you chose when creating the project
+#   IP_HASH_SALT           – any long random text (used to anonymise IPs for rate limiting)
+#   DEEPL_API_KEY          – optional: DeepL API key for automatic translation
+#   GOOGLE_TRANSLATE_API_KEY – optional alternative to DeepL
+name: Deploy Supabase backend
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      IP_HASH_SALT: ${{ secrets.IP_HASH_SALT }}
+      DEEPL_API_KEY: ${{ secrets.DEEPL_API_KEY }}
+      GOOGLE_TRANSLATE_API_KEY: ${{ secrets.GOOGLE_TRANSLATE_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Check required secrets
+        run: |
+          for v in SUPABASE_ACCESS_TOKEN PROJECT_REF SUPABASE_DB_PASSWORD IP_HASH_SALT; do
+            if [ -z "${!v}" ]; then echo "::error::Missing secret for $v"; exit 1; fi
+          done
+      - name: Link project
+        run: supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+      - name: Apply database migration (tables, RLS policies)
+        run: supabase db push --password "$SUPABASE_DB_PASSWORD"
+      - name: Set Edge Function secrets
+        run: |
+          args=(ALLOWED_ORIGINS="https://yassineboufares.github.io" IP_HASH_SALT="$IP_HASH_SALT")
+          [ -n "$DEEPL_API_KEY" ] && args+=(DEEPL_API_KEY="$DEEPL_API_KEY")
+          [ -n "$GOOGLE_TRANSLATE_API_KEY" ] && args+=(GOOGLE_TRANSLATE_API_KEY="$GOOGLE_TRANSLATE_API_KEY")
+          supabase secrets set --project-ref "$PROJECT_REF" "${args[@]}"
+      - name: Deploy Edge Functions
+        run: |
+          supabase functions deploy submit-review --project-ref "$PROJECT_REF" --no-verify-jwt
+          supabase functions deploy translate-review --project-ref "$PROJECT_REF" --no-verify-jwt

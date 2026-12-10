@@ -4,6 +4,7 @@
  * (except lightweight thumbnails). A failed embed never breaks layout.
  */
 import { icons } from "./icons.js";
+import { t, L } from "./i18n.js";
 
 const PLATFORM_LABEL = { youtube: "YouTube", vimeo: "Vimeo", instagram: "Instagram" };
 
@@ -48,16 +49,17 @@ export const isLiveReel = (p) => p.platform === "instagram" && !p.thumbnail;
 /** Markup for one video card. Thumbnail always lives inside its own card. */
 export function videoCard(project, index, { large = false } = {}) {
   const { thumb, label } = resolve(project);
+  const title = L(project.title), desc = L(project.description);
   const vertical = project.platform === "instagram";
   const live = isLiveReel(project);
   const num = String(index + 1).padStart(2, "0");
   const media = live
     ? `<div class="video-media is-live" data-platform="instagram" data-mask>
-        <div class="embed-state embed-loading"><span class="spinner" aria-hidden="true"></span><span>Loading reel…</span></div>
+        <div class="embed-state embed-loading"><span class="spinner" aria-hidden="true"></span><span>${t("video.loadingReel")}</span></div>
         <span class="live-num" aria-hidden="true">${num}</span>
       </div>`
     : `<div class="video-media" data-platform="${project.platform}" data-mask>
-        <button class="video-trigger" type="button" aria-label="Play ${esc(project.title)} (${label} player)">
+        <button class="video-trigger" type="button" data-preview="${esc(t("video.preview"))}" aria-label="${esc(t("video.play", { title, platform: label }))}">
           ${thumb ? `<img class="video-thumb" src="${esc(thumb)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ""}
           <span class="video-poster" aria-hidden="true">
             <span class="poster-platform">${icons[project.platform] || ""}</span>
@@ -72,12 +74,12 @@ export function videoCard(project, index, { large = false } = {}) {
     ${media}
     <div class="video-meta">
       <div>
-        <p class="video-kicker"><span class="vk-num">${num}</span> ${label}${vertical ? " · Reel" : ""}</p>
-        <h3 class="video-title">${esc(project.title)}</h3>
-        ${project.description ? `<p class="video-desc">${esc(project.description)}</p>` : ""}
+        <p class="video-kicker"><span class="vk-num">${num}</span> ${label}${vertical ? " · " + t("video.reel") : ""}</p>
+        <h3 class="video-title">${esc(title)}</h3>
+        ${desc ? `<p class="video-desc">${esc(desc)}</p>` : ""}
       </div>
       <a class="text-link" href="${esc(project.url)}" target="_blank" rel="noopener noreferrer">
-        ${vertical ? "View" : "Watch"} on ${label} ${icons.external}<span class="sr-only"> (opens in a new tab)</span>
+        ${t(vertical ? "video.viewOn" : "video.watchOn", { platform: label })} ${icons.external}<span class="sr-only">${t("newtab")}</span>
       </a>
     </div>
   </article>`;
@@ -127,7 +129,7 @@ function lazyLiveReel(media, project) {
   media._mount = () => {
     const frame = document.createElement("iframe");
     frame.src = embed;
-    frame.title = `${project.title} — ${label} reel`;
+    frame.title = `${L(project.title)} — ${label}`;
     frame.loading = "lazy";
     frame.setAttribute("scrolling", "no");
     frame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; clipboard-write");
@@ -197,8 +199,8 @@ function load(media, project) {
   const { embed, label } = resolve(project);
   media.classList.add("is-playing", "is-loading");
   media.innerHTML = `
-    <div class="embed-state embed-loading" role="status"><span class="spinner" aria-hidden="true"></span><span>Loading ${label} player…</span></div>
-    <iframe src="${embed}" title="${esc(project.title)} — ${label} video player"
+    <div class="embed-state embed-loading" role="status"><span class="spinner" aria-hidden="true"></span><span>${t("video.loading", { platform: label })}</span></div>
+    <iframe src="${embed}" title="${esc(L(project.title))} — ${label}"
       allow="autoplay; fullscreen; picture-in-picture; encrypted-media; clipboard-write"
       allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"
       ${project.platform === "instagram" ? 'scrolling="no"' : ""}></iframe>`;
@@ -220,7 +222,7 @@ function fail(media, project) {
   media.innerHTML = `
     <div class="embed-state embed-error" role="alert">
       ${icons.alert}
-      <p>The ${label} player couldn’t load here.</p>
-      <a class="btn btn-ghost btn-sm" href="${esc(project.url)}" target="_blank" rel="noopener noreferrer">Open on ${label} ${icons.external}</a>
+      <p>${t("video.error", { platform: label })}</p>
+      <a class="btn btn-ghost btn-sm" href="${esc(project.url)}" target="_blank" rel="noopener noreferrer">${t("video.openOn", { platform: label })} ${icons.external}</a>
     </div>`;
 }

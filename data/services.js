@@ -1,9 +1,21 @@
-/** SERVICES — `icon` refers to an icon name in assets/js/icons.js */
+/** SERVICES — `icon` refers to an icon name in assets/js/icons.js. Text is { en, fr, ar }. */
 export const services = [
-  { title: "Personal Branding Content", icon: "user", text: "Videos that present you, your expertise and your voice with clarity." },
-  { title: "Social Media Content / Reels", icon: "phone", text: "Vertical short-form edits paced for Instagram, TikTok and Shorts." },
-  { title: "Medical & Health Content", icon: "pulse", text: "Clear, trustworthy video content for doctors, clinics and health brands." },
-  { title: "2D Motion Graphics", icon: "shapes", text: "Animated explainers that make complex messages simple to follow." },
-  { title: "Commercial / Promotional Videos", icon: "megaphone", text: "Promotional edits for products, services and campaigns." },
-  { title: "Educational Videos", icon: "book", text: "Course and training content edited for focus and retention." },
+  { icon: "user",
+    title: { en: "Personal Branding Content", fr: "Contenu de marque personnelle", ar: "محتوى العلامة الشخصية" },
+    text: { en: "Videos that present you, your expertise and your voice with clarity.", fr: "Des vidéos qui présentent votre expertise et votre voix avec clarté.", ar: "فيديوهات تقدّمك وتُبرز خبرتك وصوتك بوضوح." } },
+  { icon: "phone",
+    title: { en: "Social Media Content / Reels", fr: "Contenu réseaux sociaux / Reels", ar: "محتوى السوشيال ميديا / ريلز" },
+    text: { en: "Vertical short-form edits paced for Instagram, TikTok and Shorts.", fr: "Des montages verticaux courts, rythmés pour Instagram, TikTok et Shorts.", ar: "مونتاج عمودي قصير بإيقاع مناسب لإنستغرام وتيك توك وشورتس." } },
+  { icon: "pulse",
+    title: { en: "Medical & Health Content", fr: "Contenu médical et santé", ar: "محتوى طبي وصحي" },
+    text: { en: "Clear, trustworthy video content for doctors, clinics and health brands.", fr: "Des contenus vidéo clairs et fiables pour médecins, cliniques et marques de santé.", ar: "محتوى فيديو واضح وموثوق للأطباء والعيادات والعلامات الصحية." } },
+  { icon: "shapes",
+    title: { en: "2D Motion Graphics", fr: "Motion design 2D", ar: "موشن جرافيك ثنائي الأبعاد" },
+    text: { en: "Animated explainers that make complex messages simple to follow.", fr: "Des vidéos explicatives animées qui simplifient les messages complexes.", ar: "فيديوهات توضيحية متحركة تبسّط الرسائل المعقدة." } },
+  { icon: "megaphone",
+    title: { en: "Commercial / Promotional Videos", fr: "Vidéos commerciales / promotionnelles", ar: "فيديوهات تجارية / ترويجية" },
+    text: { en: "Promotional edits for products, services and campaigns.", fr: "Des montages promotionnels pour produits, services et campagnes.", ar: "مونتاج ترويجي للمنتجات والخدمات والحملات." } },
+  { icon: "book",
+    title: { en: "Educational Videos", fr: "Vidéos éducatives", ar: "فيديوهات تعليمية" },
+    text: { en: "Course and training content edited for focus and retention.", fr: "Des contenus de cours et de formation montés pour la concentration et la mémorisation.", ar: "مونتاج محتوى الدورات والتدريب بما يعزّز التركيز والاستيعاب." } },
 ];

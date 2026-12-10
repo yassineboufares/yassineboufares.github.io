@@ -2,7 +2,7 @@
  * Motion system — one animation language for the whole site.
  *
  *  • Text reveals   : headings split into words that rise out of a mask
- *  • Staggered entrances for cards (ScrollTrigger.batch)
+ *  • Staggered entrances (IntersectionObserver + GSAP), scrubbed parallax (ScrollTrigger)
  *  • Image masking  : media wipes open with clip-path
  *  • Amazigh dividers draw themselves between sections
  *  • Subtle parallax on [data-parallax] elements
@@ -65,73 +65,119 @@ function fallbackReveal(scope) {
 }
 
 /* ── Scroll animations for a scope (page or freshly rendered block) ── */
-export function animateScope(scope = document) {
-  if (!hasGsap) { fallbackReveal(scope); scope.querySelectorAll(".tz-divider").forEach((d) => d.classList.add("is-in")); return; }
+export function animateScope(scope = document, { instant = false } = {}) {
+  if (!hasGsap || instant) {
+    if (instant) scope.querySelectorAll(".reveal").forEach((i) => i.classList.add("is-in"));
+    else fallbackReveal(scope);
+    scope.querySelectorAll(".tz-divider, [data-split]").forEach((d) => d.classList.add("is-in"));
+    scope.querySelectorAll(".panel").forEach((p) => p.classList.add("bars-in"));
+    if (hasGsap) { initParallax(scope); initMagnetic(scope); }
+    return;
+  }
+
+  // Entrance animations are driven by an IntersectionObserver: it fires reliably for
+  // elements already in view on load, after a restored scroll position, or on scroll.
+  const prep = [];
 
   // 1. Headings: word-by-word rise
   scope.querySelectorAll("[data-split]:not([data-split-anim])").forEach((el) => {
     el.dataset.splitAnim = "1";
     const words = splitWords(el);
     el.classList.add("is-in");
-    gsap.from(words, {
-      yPercent: 115, rotate: 4, duration: 1.15, stagger: 0.06,
-      scrollTrigger: { trigger: el, start: "top 88%", once: true },
-    });
+    gsap.set(words, { yPercent: 115, rotate: 4 });
+    prep.push([el, () => gsap.to(words, { yPercent: 0, rotate: 0, duration: 1.15, stagger: 0.06 })]);
   });
 
-  // 2. Kickers: line draws, text slides
+  // 2. Kickers
   scope.querySelectorAll(".kicker:not([data-anim])").forEach((k) => {
     k.dataset.anim = "1";
-    gsap.from(k, { x: -14, opacity: 0, duration: 0.9, scrollTrigger: { trigger: k, start: "top 90%", once: true } });
+    gsap.set(k, { x: -14, opacity: 0 });
+    prep.push([k, () => gsap.to(k, { x: 0, opacity: 1, duration: 0.9 })]);
   });
 
   // 3. Staggered entrances
-  const items = [...scope.querySelectorAll(".reveal:not(.is-in)")];
-  items.forEach((i) => i.classList.add("is-in"));
-  gsap.set(items, { opacity: 0, y: 36 });
-  ScrollTrigger.batch(items, {
-    start: "top 92%", once: true,
-    onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 1.1, stagger: 0.09, overwrite: true, clearProps: "transform" }),
+  scope.querySelectorAll(".reveal:not(.is-in)").forEach((el) => {
+    el.classList.add("is-in");
+    gsap.set(el, { opacity: 0, y: 36 });
+    prep.push([el, (i) => gsap.to(el, { opacity: 1, y: 0, duration: 1.1, delay: i * 0.09, clearProps: "transform" })]);
   });
 
   // 4. Image masking — media wipes open
-  const media = [...scope.querySelectorAll("[data-mask]:not([data-mask-done])")];
-  media.forEach((m) => (m.dataset.maskDone = "1"));
-  gsap.set(media, { clipPath: "inset(0% 0% 100% 0%)" });
-  ScrollTrigger.batch(media, {
-    start: "top 92%", once: true,
-    onEnter: (batch) => gsap.to(batch, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.3, ease: "expo.inOut", stagger: 0.1, clearProps: "clipPath" }),
+  scope.querySelectorAll("[data-mask]:not([data-mask-done])").forEach((m) => {
+    m.dataset.maskDone = "1";
+    gsap.set(m, { clipPath: "inset(0% 0% 100% 0%)" });
+    // observe the parent: a fully clipped element has no visible area, so it would never "intersect"
+    prep.push([m.parentElement || m, (i) => gsap.to(m, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.3, delay: i * 0.1, ease: "expo.inOut", clearProps: "clipPath" })]);
   });
 
   // 5. Amazigh dividers draw themselves
   scope.querySelectorAll(".tz-divider:not([data-anim])").forEach((d) => {
     d.dataset.anim = "1";
     d.classList.add("is-in");
-    const tl = gsap.timeline({ scrollTrigger: { trigger: d, start: "top 92%", once: true } });
-    tl.from(d.querySelectorAll(".tz-line"), { scaleX: 0, duration: 1.4, ease: "expo.inOut" })
-      .fromTo(d.querySelectorAll(".tz-mark path"), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.2, stagger: 0.12, ease: "power2.inOut" }, 0.3)
-      .from(d.querySelectorAll(".tz-mark circle"), { scale: 0, transformOrigin: "50% 50%", duration: 0.6, stagger: 0.1 }, 0.9);
+    const lines = d.querySelectorAll(".tz-line"), paths = d.querySelectorAll(".tz-mark path"), dots = d.querySelectorAll(".tz-mark circle");
+    gsap.set(lines, { scaleX: 0 }); gsap.set(paths, { strokeDasharray: 1, strokeDashoffset: 1 }); gsap.set(dots, { scale: 0, transformOrigin: "50% 50%" });
+    prep.push([d, () => gsap.timeline()
+      .to(lines, { scaleX: 1, duration: 1.4, ease: "expo.inOut" })
+      .to(paths, { strokeDashoffset: 0, duration: 1.2, stagger: 0.12, ease: "power2.inOut" }, 0.3)
+      .to(dots, { scale: 1, duration: 0.6, stagger: 0.1 }, 0.9)]);
   });
 
-  // 6. Glyphs that draw on scroll
+  // 6. Glyphs that draw on
   scope.querySelectorAll("[data-draw]:not([data-anim])").forEach((g) => {
     g.dataset.anim = "1";
-    gsap.fromTo(g.querySelectorAll("path"), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2, ease: "power2.inOut", scrollTrigger: { trigger: g, start: "top 90%", once: true } });
+    const paths = g.querySelectorAll("path");
+    gsap.set(paths, { strokeDasharray: 1, strokeDashoffset: 1 });
+    prep.push([g, () => gsap.to(paths, { strokeDashoffset: 0, duration: 2, ease: "power2.inOut" })]);
   });
 
-  // 7. Subtle parallax
+  // 7. Skill bars
+  scope.querySelectorAll(".skill-list").forEach((list) => prep.push([list, () => list.closest(".panel")?.classList.add("bars-in")]));
+
+  whenVisible(prep);
+  initParallax(scope);
+  initMagnetic(scope);
+}
+
+/** Run each [element, play(i)] once when it first enters the viewport; staggers siblings entering together. */
+let entranceIO;
+const entranceJobs = new WeakMap();
+function whenVisible(pairs) {
+  entranceIO ??= new IntersectionObserver((entries) => {
+    let i = 0;
+    entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top).forEach((e) => {
+      const jobs = entranceJobs.get(e.target) || [];
+      entranceIO.unobserve(e.target);
+      entranceJobs.delete(e.target);
+      const n = i++;
+      jobs.forEach((job) => job(n));
+    });
+  }, { rootMargin: "0px 0px -6% 0px", threshold: 0.01 });
+  pairs.forEach(([el, play]) => {
+    const list = entranceJobs.get(el);
+    if (list) list.push(play); else { entranceJobs.set(el, [play]); entranceIO.observe(el); }
+  });
+}
+
+/** Kill all scroll-driven animations (before a re-render). */
+export function resetMotion() {
+  if (!hasGsap) return;
+  entranceIO?.disconnect();
+  entranceIO = null;
+  ScrollTrigger.getAll().forEach((st) => st.kill());
+  // kill only tweens whose targets are no longer in the page
+  gsap.globalTimeline.getChildren(true, true, false).forEach((tw) => {
+    const targets = tw.targets ? tw.targets() : [];
+    if (targets.some((el) => el instanceof Element && !el.isConnected)) tw.kill();
+  });
+}
+
+function initParallax(scope) {
+  // Subtle parallax
   scope.querySelectorAll("[data-parallax]:not([data-anim])").forEach((el) => {
     el.dataset.anim = "1";
     const amt = parseFloat(el.dataset.parallax) || 0.15;
     gsap.fromTo(el, { yPercent: -amt * 50 }, { yPercent: amt * 50, ease: "none", scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: 0.6 } });
   });
-
-  // 8. Skill bars fill as they enter
-  scope.querySelectorAll(".skill-list").forEach((list) => {
-    ScrollTrigger.create({ trigger: list, start: "top 88%", once: true, onEnter: () => list.closest(".panel")?.classList.add("bars-in") });
-  });
-
-  initMagnetic(scope);
 }
 
 /* ── Magnetic buttons (desktop only) ─────────────────────── */
@@ -152,10 +198,15 @@ export function initMagnetic(scope = document) {
 }
 
 /* ── Hero opening sequence ───────────────────────────────── */
-export function heroIntro(hero) {
+export function heroIntro(hero, { instant = false } = {}) {
   const glyphs = hero.querySelectorAll(".hero-glyph");
   if (!hasGsap) {
     hero.classList.add("intro-done");
+    return;
+  }
+  if (instant) {
+    hero.classList.add("intro-done");
+    ambient(hero, glyphs);
     return;
   }
   const letters = hero.querySelectorAll(".hero-title .ch");
@@ -183,6 +234,14 @@ export function heroIntro(hero) {
   }
   // Amazigh glyphs draw on, then drift
   tl.fromTo(hero.querySelectorAll(".hero-glyph path"), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.4, stagger: 0.15, ease: "power2.inOut" }, 0.4);
+  ambient(hero, glyphs);
+  return tl;
+}
+
+/** Slow ambient motion: glyph rotation, topo drift, scroll + pointer parallax. */
+function ambient(hero, glyphs) {
+  const topo = hero.querySelector(".hero-topo");
+  if (topo) gsap.to(topo, { yPercent: 12, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.8 } });
   glyphs.forEach((g, i) => {
     gsap.to(g, { rotate: i % 2 ? -360 : 360, duration: 90 + i * 25, ease: "none", repeat: -1 });
     gsap.to(g, { y: (i % 2 ? -1 : 1) * 60, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.8 } });
@@ -193,28 +252,35 @@ export function heroIntro(hero) {
     const layers = [...glyphs].map((g, i) => ({ x: gsap.quickTo(g, "x", { duration: 1.4 }), d: (i + 1) * 8 }));
     const pX = gsap.quickTo(hero.querySelector(".hero-visual"), "x", { duration: 1.4 });
     const pY = gsap.quickTo(hero.querySelector(".hero-visual"), "y", { duration: 1.4 });
-    hero.addEventListener("pointermove", (e) => {
-      const nx = e.clientX / window.innerWidth - 0.5, ny = e.clientY / window.innerHeight - 0.5;
-      layers.forEach((l) => l.x(nx * l.d * 3));
-      pX(nx * -10); pY(ny * -8);
-    });
+    // one listener per hero element; it always drives the latest rendered layers
+    hero._pointer = { layers, pX, pY, topo };
+    if (!hero._pointerBound) {
+      hero._pointerBound = true;
+      hero.addEventListener("pointermove", (e) => {
+        const { layers, pX, pY, topo } = hero._pointer;
+        const nx = e.clientX / window.innerWidth - 0.5, ny = e.clientY / window.innerHeight - 0.5;
+        layers.forEach((l) => l.x(nx * l.d * 3));
+        pX(nx * -10); pY(ny * -8);
+        if (topo) gsap.to(topo, { x: nx * -24, duration: 2, overwrite: "auto" });
+      });
+    }
   }
-  return tl;
 }
 
-/** Running SMPTE-style timecode (25 fps) — a small editor's signature. */
-export function startTimecode(el) {
-  if (!el) return;
+/** Running SMPTE-style timecode (25 fps) — a small editor's signature. One loop, re-targets after re-renders. */
+let tcStarted = false;
+export function startTimecode() {
   const fps = 25, t0 = performance.now();
   const pad = (n) => String(n).padStart(2, "0");
   const render = (ms) => {
+    const el = document.querySelector("[data-timecode]");
+    if (!el) return;
     const f = Math.floor((ms / 1000) * fps);
     el.textContent = `${pad(Math.floor(f / (fps * 3600)))}:${pad(Math.floor(f / (fps * 60)) % 60)}:${pad(Math.floor(f / fps) % 60)}:${pad(f % fps)}`;
   };
-  if (reduceMotion) { render(0); return; }
-  let visible = true;
-  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(el);
-  const loop = (now) => { if (visible && !document.hidden) render(now - t0); requestAnimationFrame(loop); };
+  if (reduceMotion || tcStarted) { if (reduceMotion) render(0); return; }
+  tcStarted = true;
+  const loop = (now) => { if (!document.hidden && window.scrollY < window.innerHeight * 1.5) render(now - t0); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }
 
