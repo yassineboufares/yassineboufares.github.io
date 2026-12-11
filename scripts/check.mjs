@@ -17,7 +17,7 @@ const { categories } = await load("categories.js");
 const { profile } = await load("profile.js");
 const { experience } = await load("experience.js");
 const { services } = await load("services.js");
-const { software, aiTools } = await load("skills.js");
+const { software, aiTools, design = [] } = await load("skills.js");
 const { testimonials } = await load("testimonials.js");
 
 // ── Projects ───────────────────────────────────────────────
@@ -61,6 +61,7 @@ for (const c of categories) {
 if (experience.length !== 5) warn(`Experience has ${experience.length} entries (CV lists 5)`);
 if (services.length !== 6) warn(`Services has ${services.length} entries (CV lists 6)`);
 if (!software.length || !aiTools.length) err("Skills: software and AI tools must both be listed");
+for (const d of design) try { new URL(d.url); } catch { err(`Skills: invalid design link for ${d.name?.en || d.project}`); }
 if (!testimonials.length) warn("No testimonials");
 for (const k of ["email", "phoneHref", "whatsapp"]) if (!profile.contact[k]) err(`profile.contact.${k} is missing`);
 for (const s of profile.social) try { new URL(s.url); } catch { err(`Invalid social URL: ${s.id}`); }
@@ -98,7 +99,7 @@ if (liveReels) warn(`${liveReels} reel(s) use the live Instagram cover. For fast
 for (const v of ["gsap.min.js", "ScrollTrigger.min.js"]) if (!existsSync(join(root, "assets/vendor", v))) err(`Missing assets/vendor/${v}`);
 
 // ── Report ─────────────────────────────────────────────────
-const counts = categories.map((c) => `${c.title}: ${projects.filter((p) => p.category === c.slug).length}`).join(" · ");
+const counts = categories.map((c) => `${c.title?.en ?? c.title}:${projects.filter((p) => p.category === c.slug).length}`).join(" · ");
 console.log(`\n✔ ${projects.length} projects — ${counts}`);
 console.log(`✔ ${htmlFiles.length} HTML pages checked`);
 warnings.forEach((w) => console.log(`⚠ ${w}`));
