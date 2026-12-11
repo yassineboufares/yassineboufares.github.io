@@ -1,55 +1,40 @@
-# Public reviews — setup (100% free, no credit card)
+# Public reviews — how it works and setup
 
-The website stays on **GitHub Pages** (free). Reviews are stored in **Supabase Free**
-(free plan, no credit card required). Nothing else is used: no Edge Functions,
-no paid APIs, no translation services, no subscriptions.
+The website stays on **GitHub Pages** (free). Reviews are stored in the Supabase project
+**portfolio-reviews** (Free plan, region eu-central-1). The site is already connected:
+`data/config.js` holds the project URL and the **publishable** key, which is meant to be public.
+The `service_role` / secret key is never used in the website.
 
-Until you finish these steps the site shows "Reviews are being set up" — it never shows fake reviews or ratings.
+## Flow
+1. A visitor clicks **Write a review**. A form opens in a modal on the page (no email app, no account):
+   name, optional service, rating 1–5, review text.
+2. The database trigger validates and cleans it, blocks spam, and saves it as **pending**.
+3. You approve it on `https://yassineboufares.github.io/admin/`. Only **approved** reviews are public;
+   they appear under the existing testimonials, with the average rating, on every device.
+4. Each new review is translated automatically (AR/FR/EN) by the `translate-review` Edge Function.
 
-## 1. Create the free project (≈ 3 min)
-1. Sign up at **supabase.com** (GitHub or email).
-2. Create an **organization** → plan **Free – $0/month**.
-3. **New project** → name `portfolio-reviews`, pick a strong database password, region close to Morocco (e.g. *Central EU (Frankfurt)* or *West EU (Ireland)*) → **Create**.
+## The one step left: your admin account (≈ 2 min)
+1. Supabase dashboard → project **portfolio-reviews** → **Authentication → Users → Add user → Create new user**:
+   your email + a strong password, tick **Auto Confirm User**. Copy the user's **UID**.
+2. **Authentication → Sign In / Providers → Email**: turn off **Allow new users to sign up**.
+3. **SQL Editor** → run: `insert into public.admins (user_id) values ('<UID>');`
+4. Open `/admin/`, sign in, and approve / reject / edit / delete reviews.
 
-## 2. Create the database (one paste)
-**SQL Editor → New query** → paste the whole file
-`supabase/migrations/20261210000000_reviews.sql` → **Run**.
-It creates the table, the security rules, the validation/anti-spam trigger and the admin list. Running it again is safe.
+## Security (tested against the live project with the publishable key)
+- Visitors can read **approved** reviews only (pending/rejected reviews and IP hashes are not readable).
+- Visitors can insert a review but can never update, approve or delete anything, and cannot set the status.
+- The trigger rejects: honeypot field filled, form sent in < 3 s, links, invalid rating/lengths,
+  duplicates, and too many submissions (per visitor per hour/day, and site-wide per hour).
+- Visitor IPs are stored only as a salted hash. Admin rights come from `public.admins` (Row Level Security).
 
-## 3. Connect the website
-**Project Settings → API** (or **Connect**): copy the **Project URL** and the **anon / publishable** key
-(never the `service_role` / secret key). Put them in `data/config.js`:
-```js
-export const config = {
-  supabaseUrl: "https://<project-ref>.supabase.co",
-  supabaseAnonKey: "<anon or publishable key>",
-};
-```
-Commit → GitHub Pages redeploys automatically. Reviews now work for everyone.
+## Limits (table `private.review_settings`)
+`max_reviews_hour` 3, `max_reviews_day` 6, `max_global_hour` 60 — editable in the SQL editor.
 
-## 4. (Optional) Admin access to hide/delete reviews
-1. **Authentication → Users → Add user** (your email + password, *Auto Confirm*). Copy the user's **UID**.
-2. **Authentication → Sign In / Providers** → turn off *Allow new users to sign up*.
-3. **SQL Editor**: `insert into public.admins (user_id) values ('<UID>');`
-4. Open `https://yassineboufares.github.io/admin/` and sign in.
+## Note on `migrations/`
+`20261210000000_reviews.sql` is the first version of the schema. The live project has since been
+updated (service + company fields, pending by default, automatic translation, comments table).
+The live database is the source of truth.
 
-## Behaviour & options
-- **Published immediately.** To check reviews before they appear instead, run once:
-  `update private.review_settings set require_approval = true;`
-- **Limits:** 3 reviews per visitor per hour, 6 per day, 40 per hour site-wide — change in `private.review_settings`.
-- **Translations:** reviews are shown as written. Visitors get a free "Translate" link (Google Translate website, no API).
-  From the admin page you can add your own translations; they are then shown in that language with "Show original".
-
-## Security
-- Visitors can **read** published reviews and **add** a review. They can **never edit or delete** (no UPDATE/DELETE privileges; tested).
-- Visitors can only write `name, country, rating, body, lang` (+ two anti-spam fields that are always cleared). They cannot set the status, date or translations.
-- Every new review passes a database trigger: required fields and lengths, rating 1–5, HTML stripped, links blocked, honeypot field, minimum time on the form, per-visitor and global rate limits, duplicate check. Visitor IPs are stored only as a salted hash.
-- The only key in the website is the public anon/publishable key, which is designed to be public with these Row Level Security rules. The `service_role` key is never used.
-
-## Free-plan notes
-- Supabase Free: 500 MB database (millions of reviews), no card. A free project is **paused after 7 days without any activity**; visitors loading reviews counts as activity, and a paused project can be resumed for free from the dashboard.
-- GitHub Pages and GitHub Actions are free for this public repository.
-
-## Tests
-- `tests/sql/` — security and trigger tests against PostgreSQL (27 checks).
-- `tests/e2e_reviews.py` + `tests/bridge.mjs` — browser test of submissions, persistence, averages and admin against a real Postgres database.
+## Free-plan note
+A free project is paused after 7 days without activity; visitors loading reviews counts as activity,
+and a paused project can be resumed for free from the dashboard.
