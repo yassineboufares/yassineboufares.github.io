@@ -3,7 +3,7 @@
  * Security is enforced by Supabase (Auth + Row Level Security), not by this page:
  * without an administrator account, every request here is refused by the database.
  */
-import { configured, session, signIn, signOut, isAdmin, listReviews, updateReview, deleteReview } from "./api.js";
+import { configured, session, signIn, signOut, isAdmin, listReviews, updateReview, deleteReview, listMessages, updateMessage, deleteMessage } from "./api.js";
 import { t, lang, fmtDate } from "./i18n.js";
 import { langSwitch, esc, brandLogo } from "./site.js";
 import { setLang } from "./i18n.js";
@@ -13,6 +13,11 @@ const root = document.getElementById("admin");
 let rows = [];
 let filter = "pending";
 let message = "";
+let section = "messages";   // "messages" | "reviews"
+let msgs = [];
+let msgFilter = "new";
+const MSG_CLASS = { new: "pending", read: "approved", archived: "rejected" };
+const MSG_LABEL = { new: "adm.msgNew", read: "adm.msgRead", archived: "adm.msgArchived" };
 
 const LANG_NAME = (c) => t("lang." + c);
 
@@ -53,7 +58,7 @@ function loginView(error = "") {
 async function enter() {
   try {
     if (!(await isAdmin())) { await signOut(); return loginView(t("adm.notAdmin")); }
-    rows = await listReviews();
+    [rows, msgs] = await Promise.all([listReviews(), listMessages().catch(() => [])]);
     dashboard();
   } catch (e) {
     if (e.status === 401) { session.clear(); return loginView(); }
@@ -107,10 +112,101 @@ function card(r) {
   </article>`;
 }
 
+function sectionTabs() {
+  const nNew = msgs.filter((m) => m.status === "new").length;
+  const nPending = rows.filter((r) => r.status === "pending").length;
+  return `
+    <nav class="cat-tabs glass admin-sections" aria-label="${t("adm.title")}">
+      <ul role="list">
+        <li><a href="#messages" data-section="messages" ${section === "messages" ? 'aria-current="page"' : ""}>${t("adm.messages")}<em>${nNew}</em></a></li>
+        <li><a href="#reviews" data-section="reviews" ${section === "reviews" ? 'aria-current="page"' : ""}>${t("adm.reviews")}<em>${nPending}</em></a></li>
+      </ul>
+    </nav>`;
+}
+function bindCommon() {
+  root.querySelectorAll("[data-section]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); section = a.dataset.section; message = ""; dashboard(); }));
+  root.querySelector("[data-refresh]").addEventListener("click", () => { message = ""; enter(); });
+  root.querySelector("[data-logout]").addEventListener("click", async () => { await signOut(); message = ""; loginView(); });
+}
+
+function msgCard(m) {
+  const reply = `mailto:${m.email}?subject=${encodeURIComponent("Re: " + (m.service || t("form.subject")))}`;
+  return `
+  <article class="admin-card glass" data-id="${esc(m.id)}" data-status="${MSG_CLASS[m.status]}">
+    <header class="admin-card-head">
+      <div>
+        <p class="admin-status s-${MSG_CLASS[m.status]}">${t(MSG_LABEL[m.status])}</p>
+        <h3 dir="auto">${esc(m.name)}${m.service ? ` <small dir="auto">· ${esc(m.service)}</small>` : ""}</h3>
+        <p class="admin-meta"><a href="${esc(reply)}" dir="ltr">${esc(m.email)}</a> · <time datetime="${esc(m.created_at)}">${fmtDate(m.created_at)}</time></p>
+      </div>
+      <div class="admin-actions">
+        <a class="btn btn-primary btn-sm" href="${esc(reply)}" data-act="reply"><span class="btn-label">${t("adm.reply")}</span></a>
+        ${m.status === "new" ? `<button class="btn btn-glass btn-sm" data-act="read"><span class="btn-label">${t("adm.markRead")}</span></button>`
+                             : `<button class="btn btn-glass btn-sm" data-act="new"><span class="btn-label">${t("adm.markNew")}</span></button>`}
+        ${m.status !== "archived" ? `<button class="btn btn-glass btn-sm" data-act="archived"><span class="btn-label">${t("adm.archive")}</span></button>` : ""}
+        <button class="btn btn-ghost btn-sm" data-act="delete"><span class="btn-label">${t("adm.delete")}</span></button>
+      </div>
+    </header>
+    <p class="admin-msg-body" dir="auto" ${m.lang ? `lang="${esc(m.lang)}"` : ""}>${esc(m.body)}</p>
+  </article>`;
+}
+
+function messagesView() {
+  const c = { new: 0, read: 0, archived: 0, all: msgs.length };
+  msgs.forEach((m) => c[m.status]++);
+  const list = msgFilter === "all" ? msgs : msgs.filter((m) => m.status === msgFilter);
+  shell(`
+    ${sectionTabs()}
+    <div class="admin-toolbar">
+      <div class="cat-tabs glass" role="tablist">
+        <ul role="list">${["new", "read", "archived", "all"].map((f) => `
+          <li><a href="#${f}" role="tab" data-mfilter="${f}" ${f === msgFilter ? 'aria-current="page" aria-selected="true"' : 'aria-selected="false"'}>${t(f === "all" ? "adm.all" : MSG_LABEL[f])}<em>${c[f]}</em></a></li>`).join("")}</ul>
+      </div>
+      <div class="admin-toolbar-actions">
+        <button class="btn btn-glass btn-sm" data-refresh><span class="btn-label">${t("adm.refresh")}</span></button>
+        <button class="btn btn-ghost btn-sm" data-logout><span class="btn-label">${t("adm.logout")}</span></button>
+      </div>
+    </div>
+    <div class="admin-list">${list.length ? list.map(msgCard).join("") : `<p class="admin-empty">${t("adm.emptyMsg")}</p>`}</div>`);
+  bindCommon();
+  root.querySelectorAll("[data-mfilter]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); msgFilter = a.dataset.mfilter; message = ""; dashboard(); }));
+  root.querySelectorAll(".admin-card").forEach((el) => el.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-act]");
+    if (btn) msgAct(el.dataset.id, btn.dataset.act, btn);
+  }));
+}
+
+async function msgAct(id, action, btn) {
+  const m = msgs.find((x) => x.id === id);
+  if (action === "reply") {           // let the mailto link open, and mark the message as read
+    if (m.status === "new") updateMessage(id, { status: "read" }).then(([u]) => { Object.assign(m, u); dashboard(); }).catch(() => {});
+    return;
+  }
+  btn.disabled = true;
+  try {
+    if (action === "delete") {
+      if (!confirm(t("adm.confirmDeleteMsg"))) { btn.disabled = false; return; }
+      await deleteMessage(id);
+      msgs = msgs.filter((x) => x.id !== id);
+      message = `${m.name}: ${t("adm.delete")} ✓`;
+    } else {
+      const [u] = await updateMessage(id, { status: action });
+      Object.assign(m, u);
+      message = `${m.name}: ${t(MSG_LABEL[u.status])}`;
+    }
+  } catch (e) {
+    if (e.status === 401) { session.clear(); return loginView(); }
+    message = t("adm.failed", { msg: e.message });
+  }
+  dashboard();
+}
+
 function dashboard() {
+  if (section === "messages") return messagesView();
   const c = counts();
   const list = filter === "all" ? rows : rows.filter((r) => r.status === filter);
   shell(`
+    ${sectionTabs()}
     <div class="admin-toolbar">
       <div class="cat-tabs glass" role="tablist">
         <ul role="list">${["pending", "approved", "rejected", "all"].map((f) => `
@@ -123,9 +219,8 @@ function dashboard() {
     </div>
     <div class="admin-list">${list.length ? list.map(card).join("") : `<p class="admin-empty">${t("adm.empty")}</p>`}</div>`);
 
+  bindCommon();
   root.querySelectorAll("[data-filter]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); filter = a.dataset.filter; message = ""; dashboard(); }));
-  root.querySelector("[data-refresh]").addEventListener("click", () => { message = ""; enter(); });
-  root.querySelector("[data-logout]").addEventListener("click", async () => { await signOut(); message = ""; loginView(); });
   root.querySelectorAll(".admin-card").forEach((el) => el.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-act]");
     if (btn) act(el, btn.dataset.act, btn);
@@ -172,5 +267,5 @@ function start() {
   if (!configured()) return shell(`<div class="admin-login glass"><p class="rev-closed">${t("adm.notConfigured")}</p></div>`);
   session.get() ? enter() : loginView();
 }
-document.addEventListener("langchange", () => (session.get() && rows.length ? dashboard() : start()));
+document.addEventListener("langchange", () => (session.get() && (rows.length || msgs.length) ? dashboard() : start()));
 start();

@@ -46,6 +46,18 @@ export function submitReview({ name, service, rating, body, lang, hp, form_ms })
   });
 }
 
+/**
+ * Public contact message (RLS: visitors may insert only, never read). The trigger validates it,
+ * blocks spam and rate-limits; messages are read in /admin/.
+ */
+export function submitMessage({ name, email, service, body, lang, hp, form_ms }) {
+  return request(`/rest/v1/contact_messages`, {
+    method: "POST",
+    headers: headers(null, { Prefer: "return=minimal" }),
+    body: JSON.stringify({ name, email, service: service || null, body, lang, hp: hp || null, form_ms }),
+  });
+}
+
 /* ── Admin (authenticated) ────────────────────────────── */
 const SESSION_KEY = "yb-admin-session";
 export const session = {
@@ -88,4 +100,15 @@ export async function updateReview(id, patch) {
 }
 export async function deleteReview(id) {
   return request(`/rest/v1/reviews?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", headers: headers(await token()) });
+}
+export async function listMessages() {
+  return request(`/rest/v1/contact_messages?select=id,created_at,name,email,service,body,lang,status&order=created_at.desc&limit=500`, { headers: headers(await token()) });
+}
+export async function updateMessage(id, patch) {
+  return request(`/rest/v1/contact_messages?id=eq.${encodeURIComponent(id)}`, {
+    method: "PATCH", headers: headers(await token(), { Prefer: "return=representation" }), body: JSON.stringify(patch),
+  });
+}
+export async function deleteMessage(id) {
+  return request(`/rest/v1/contact_messages?id=eq.${encodeURIComponent(id)}`, { method: "DELETE", headers: headers(await token()) });
 }

@@ -105,7 +105,8 @@ Run `npm run check`, then commit and push.
 
 - **Videos stay on YouTube / Vimeo / Instagram.** Nothing is downloaded or re-hosted. Players load only when the visitor presses play (no autoplay, fast pages). If a player fails, the card shows a "Open on …" fallback instead of breaking.
 - **Vimeo 03:** the full supplied URL (with the `turnstile` parameter) is kept in data and used for the "Watch on Vimeo" link; the player uses the clean `https://vimeo.com/955023360`.
-- **Contact form:** GitHub Pages can't send email by itself, so the form opens the visitor's email app with the message pre-filled (stated clearly on the form). To receive messages directly, connect a service such as Formspree later.
+- **Contact form:** messages are saved in Supabase (table `contact_messages`, migration `supabase/migrations/20261211000000_contact_messages.sql`). Visitors can only send, never read; the database blocks spam and rate-limits. Read, reply to and archive them in `/admin/` → **Messages**. If the database can't be reached, the visitor gets a button to send the same message from their email app.
+- **SEO:** `robots.txt`, `sitemap.xml`, canonical URLs and schema.org data (Person, ProfessionalService, breadcrumbs). Update `lastmod` in `sitemap.xml` when you change content.
 - **Category pages:** `portfolio/reels/`, `portfolio/motion-graphics/`, `portfolio/youtube/` — real pages with shareable URLs.
 
 ## Structure

@@ -1352,3 +1352,11 @@ html[lang="ar"] .pv-meta { text-transform: none; letter-spacing: 0; }
 @media (max-width: 420px) {
   .work-tablist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* Contact form — sent confirmation */
+.form-sent { display: grid; justify-items: center; align-content: center; min-height: 100%; gap: 1rem; text-align: center; padding: 2.5rem 1rem; outline: none; }
+.form-sent-icon { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: rgba(245, 201, 40, 0.14); color: #F5C928; }
+.form-sent-icon svg { width: 1.5rem; height: 1.5rem; }
+.form-sent p { margin: 0; }
+.form-error a { color: inherit; text-decoration: underline; }
+.admin-sections { margin-bottom: 16px; }
+.admin-msg-body { white-space: pre-wrap; line-height: 1.65; margin: 0; }

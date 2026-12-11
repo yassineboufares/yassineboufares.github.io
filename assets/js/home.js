@@ -12,7 +12,8 @@ import { ROOT, asset, esc, initScrollSpy, initCvButtons, onLangChange } from "./
 import { glyph, initDividers } from "./amazigh.js";
 import { animateScope, heroIntro, resetMotion, swapIn, hasGsap, reduceMotion } from "./motion.js";
 import { t, L, lang } from "./i18n.js";
-import { renderReviews } from "./reviews.js";
+import { renderReviews, guessLang } from "./reviews.js";
+import { configured, submitMessage } from "./api.js";
 import { openProject, initProjectRoute } from "./gallery.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -551,19 +552,32 @@ function renderContact() {
             <option>${t("rf.other")}</option>
           </select>
         </div>
-        <div class="field"><label for="f-msg">${t("form.message")}</label><textarea id="f-msg" name="message" rows="5" required></textarea></div>
+        <div class="field"><label for="f-msg">${t("form.message")}</label><textarea id="f-msg" name="message" rows="5" maxlength="4000" required></textarea></div>
+        <div class="hp" aria-hidden="true"><label for="f-website">Website</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
         <p class="form-error" id="form-error" role="alert" hidden></p>
         <button class="btn btn-primary btn-block" type="submit" aria-describedby="form-note"><span class="btn-label">${t("form.submit")}</span> ${icons.arrow}</button>
       </form>
     </div>
   </div>`;
 
-  // The project-enquiry form prepares an email to Yassine (it says so in its note); reviews use the on-site form.
-  $("#contact-form").addEventListener("submit", (e) => {
+  // The project-enquiry form saves the message in Supabase (visitors can only insert, never read).
+  // If the database is unreachable, the visitor can still send it from their email app.
+  const form = $("#contact-form");
+  const formHTML = form.innerHTML;
+  let startedAt = Date.now();
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = e.currentTarget;
     const err = $("#form-error");
+    const btn = f.querySelector('button[type="submit"]');
     const name = f.name.value.trim(), email = f.email.value.trim(), msg = f.message.value.trim(), type = f.type.value;
+    const fail = (text, field, mailto) => {
+      err.innerHTML = esc(text) + (mailto ? ` <a href="${esc(mailto)}">${t("form.openMail")}</a>` : "");
+      err.hidden = false;
+      if (field) { field.setAttribute("aria-invalid", "true"); field.focus(); }
+      btn.disabled = false;
+      btn.querySelector(".btn-label").textContent = t("form.submit");
+    };
     const missing = [];
     if (!name) missing.push(f.name);
     if (!/^\S+@\S+\.\S+$/.test(email)) missing.push(f.email);
@@ -571,15 +585,39 @@ function renderContact() {
     f.querySelectorAll("[aria-invalid]").forEach((i) => i.removeAttribute("aria-invalid"));
     if (missing.length) {
       missing.forEach((i) => i.setAttribute("aria-invalid", "true"));
-      err.textContent = t("form.error");
-      err.hidden = false;
-      missing[0].focus();
-      return;
+      return fail(t("form.error"), missing[0]);
     }
+    if (name.length < 2 || name.length > 80) return fail(t("rf.errName"), f.name);
+    if (msg.length < 10 || msg.length > 4000) return fail(t("form.errText"), f.message);
+    if ((msg.match(/https?:\/\/|www\./gi) || []).length > 2) return fail(t("form.errLinks"), f.message);
+    if (Date.now() - startedAt < 3000) return fail(t("rf.errFast"));
     err.hidden = true;
+
     const subject = `${t("form.subject")}${type ? " — " + type : ""} ${t("form.from")} ${name}`;
     const body = `${msg}\n\n—\n${t("form.name")}: ${name}\n${t("form.email")}: ${email}${type ? `\n${t("rf.service")}: ${type}` : ""}`;
-    window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const mailto = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    if (!configured()) { window.location.href = mailto; return; }
+
+    btn.disabled = true;
+    btn.querySelector(".btn-label").textContent = t("rf.sending");
+    try {
+      await submitMessage({ name, email, service: type, body: msg, lang: guessLang(msg), hp: f.website.value, form_ms: Date.now() - startedAt });
+    } catch (ex) {
+      const m = String(ex?.message || "");
+      if (/rate_limited|busy/.test(m)) return fail(t("rf.errRate"));
+      if (/duplicate/.test(m)) return fail(t("form.errDuplicate"));
+      if (/too_fast/.test(m)) return fail(t("rf.errFast"));
+      if (/links_not_allowed/.test(m)) return fail(t("form.errLinks"), f.message);
+      return fail(t("form.errNetwork"), null, mailto);
+    }
+    f.innerHTML = `
+      <div class="form-sent" role="status" tabindex="-1">
+        <p class="form-sent-icon" aria-hidden="true">${icons.mail}</p>
+        <p>${t("form.sent", { name: esc(name), email: `<bdi dir="ltr">${esc(email)}</bdi>` })}</p>
+        <button class="btn btn-glass btn-sm" type="button" data-again><span class="btn-label">${t("form.sendAnother")}</span></button>
+      </div>`;
+    f.querySelector(".form-sent").focus();
+    f.querySelector("[data-again]").addEventListener("click", () => { f.innerHTML = formHTML; startedAt = Date.now(); $("#f-name").focus(); });
   });
 }
 
