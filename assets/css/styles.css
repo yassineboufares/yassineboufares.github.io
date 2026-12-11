@@ -987,8 +987,7 @@ h3 { font-weight: 650; }
 .star-input-wrap { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .star-input { position: relative; display: inline-flex; border-radius: 10px; padding: 4px; cursor: pointer; }
 .star-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.star-hits { position: absolute; inset: 4px; display: grid; grid-template-columns: repeat(10, 1fr); }
-.star-hits i { display: block; }
+.star-hits { position: absolute; inset: 4px; display: grid; grid-template-columns: repeat(5, 1fr); }.star-hits i { display: block; }
 .field.is-invalid .star-input { outline: 1.5px solid #ff8a6b; outline-offset: 3px; }
 .star-zero { min-width: 34px; height: 30px; border-radius: 999px; border: 1px solid var(--glass-border-hi); background: transparent; color: var(--muted); font-weight: 700; cursor: pointer; }
 .star-zero:hover { color: var(--text); border-color: var(--accent-line); }
@@ -996,6 +995,40 @@ h3 { font-weight: 650; }
 .hp { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; pointer-events: none; }
 .form-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 .btn[disabled] { opacity: 0.6; cursor: progress; }
+.rev-success { margin-bottom: 16px; }
+.rev-success:focus { outline: none; }
+
+/* Review modal (native <dialog>: focus trap, Esc, top layer) */
+.review-modal {
+  width: min(640px, calc(100% - 28px)); max-width: none; max-height: calc(100dvh - 28px);
+  margin: auto; padding: 0; border: 0; background: transparent; color: var(--text); overflow: visible;
+  opacity: 0; transform: translateY(18px) scale(0.98); transition: opacity 0.35s var(--ease), transform 0.45s var(--ease);
+}
+.review-modal.is-open { opacity: 1; transform: none; }
+.review-modal.is-closing { opacity: 0; transform: translateY(12px) scale(0.98); transition-duration: 0.18s; }
+.review-modal::backdrop { background: rgba(8, 10, 14, 0.72); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.review-modal .review-form {
+  max-height: calc(100dvh - 28px); overflow-y: auto; overscroll-behavior: contain;
+  padding: clamp(22px, 3.4vw, 34px); border-radius: var(--radius-lg);
+  background: var(--glass-bg), rgba(17, 19, 24, 0.96); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+}
+.rm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 4px; }
+.rm-head h2 { font-family: var(--font-display); font-size: clamp(1.35rem, 2.6vw, 1.8rem); letter-spacing: -0.02em; margin-bottom: 6px; }
+.rm-head p { color: var(--muted); font-size: 0.92rem; }
+.rm-close {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid var(--glass-border-hi); background: transparent; color: var(--muted); cursor: pointer;
+  transition: color 0.25s, border-color 0.25s, transform 0.3s var(--ease);
+}
+.rm-close svg { width: 18px; height: 18px; }
+.rm-close:hover { color: var(--text); border-color: var(--accent-line); transform: rotate(90deg); }
+.rm-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[dir="rtl"] .field select { background-position: left 15px center; padding-right: 16px; padding-left: 40px; }
+@media (max-width: 560px) {
+  .review-modal .field-row { grid-template-columns: 1fr; }
+  .review-modal .form-actions .btn { flex: 1 1 auto; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .review-modal, .review-modal.is-closing { transition: none; transform: none; } }
 
 .review-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 18px; }
 .review-grid > li { display: flex; }
@@ -1144,7 +1177,7 @@ html[lang="ar"] .humai-items em { text-transform: none; }
 .humai-note svg { width: 18px; height: 18px; color: var(--accent); flex: none; }
 
 /* Reviews v4 */
-.review-country { font-size: 0.84rem; color: var(--muted); }
+.review-service { font-size: 0.84rem; color: var(--muted); }
 .review-foot .link-btn, .review-foot a.link-btn { font-size: 0.82rem; }
 .star-input.int .star-hits { grid-template-columns: repeat(5, 1fr); }
 
