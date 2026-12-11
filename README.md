@@ -81,7 +81,7 @@ Every push to `main` redeploys automatically. All paths are relative, so the sit
 | Name, summary, metrics, contact, socials, languages, education, availability | `data/profile.js` |
 | Work timeline | `data/experience.js` |
 | Services | `data/services.js` |
-| Software scores & AI tools | `data/skills.js` |
+| Software scores, AI tools & Graphic Design (Behance link) | `data/skills.js` |
 | Client testimonials (earlier, without stars) | `data/testimonials.js` |
 | Reviews backend connection (public URL + key) | `data/config.js` |
 | Interface text in 3 languages | `assets/js/i18n.js` |
@@ -121,7 +121,7 @@ assets/js/                  site.js (header/footer), home.js, category.js, embed
 admin/                      Private review moderation page
 supabase/                   Database migration for reviews (see supabase/README.md)
 tests/                      Database (SQL) and browser tests
-assets/fonts/               Manrope (self-hosted, SIL OFL)
+assets/fonts/               Syne, Inter, Noto Kufi Arabic, IBM Plex Sans Arabic (self-hosted, SIL OFL)
 assets/img/                 Favicon, Open Graph image
 scripts/                    check.mjs (validation), serve.mjs (local server)
 ```
