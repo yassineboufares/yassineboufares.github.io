@@ -61,7 +61,11 @@ for (const c of categories) {
 if (experience.length !== 5) warn(`Experience has ${experience.length} entries (CV lists 5)`);
 if (services.length !== 6) warn(`Services has ${services.length} entries (CV lists 6)`);
 if (!software.length || !aiTools.length) err("Skills: software and AI tools must both be listed");
-for (const d of design) try { new URL(d.url); } catch { err(`Skills: invalid design link for ${d.name?.en || d.project}`); }
+for (const d of design) {
+  try { new URL(d.url); } catch { err(`Design: invalid link for ${d.project}`); }
+  if (!d.images?.length) err(`Design: ${d.project} has no images`);
+  for (const img of [d.cover, ...(d.images || [])]) if (img && !existsSync(join(root, img))) err(`Design: image not found at ${img}`);
+}
 if (!testimonials.length) warn("No testimonials");
 for (const k of ["email", "phoneHref", "whatsapp"]) if (!profile.contact[k]) err(`profile.contact.${k} is missing`);
 for (const s of profile.social) try { new URL(s.url); } catch { err(`Invalid social URL: ${s.id}`); }
