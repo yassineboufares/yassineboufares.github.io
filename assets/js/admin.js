@@ -76,7 +76,7 @@ function card(r) {
       <div>
         <p class="admin-status s-${r.status}">${t("adm." + r.status)}</p>
         <h3 dir="auto">${esc(r.name)}${r.service ? ` <small dir="auto">· ${esc(r.service)}</small>` : ""}</h3>
-        <p class="admin-meta">${starsHTML(r.rating, { size: 15 })} <b dir="ltr">${r.rating}/5</b> · <time datetime="${esc(r.created_at)}">${fmtDate(r.created_at)}</time></p>
+        <p class="admin-meta">${Number(r.rating) > 0 ? `${starsHTML(r.rating, { size: 15 })} <b dir="ltr">${Number(r.rating)}/5</b>` : t("rf.ratingNone")} · <time datetime="${esc(r.created_at)}">${fmtDate(r.created_at)}</time></p>
       </div>
       <div class="admin-actions">
         ${r.status !== "approved" ? `<button class="btn btn-primary btn-sm" data-act="approve"><span class="btn-label">${t("adm.approve")}</span></button>` : ""}
@@ -90,7 +90,7 @@ function card(r) {
         <div class="field"><label>${t("rf.service")}</label><input data-f="service" value="${esc(r.service || "")}" dir="auto" maxlength="80"></div>
       </div>
       <div class="field-row">
-        <div class="field"><label>${t("rf.rating")}</label><input data-f="rating" type="number" min="1" max="5" step="1" value="${r.rating}" dir="ltr"></div>
+        <div class="field"><label>${t("rf.rating")}</label><input data-f="rating" type="number" min="0" max="5" step="1" value="${Number(r.rating) || 0}" dir="ltr"></div>
         <div class="field"><label>${t("lang.label")}</label>
           <select data-f="lang">${["ar", "fr", "en"].map((l) => `<option value="${l}" ${l === orig ? "selected" : ""}>${LANG_NAME(l)}</option>`).join("")}</select></div>
       </div>
@@ -151,7 +151,7 @@ async function act(el, action, btn) {
       el.querySelectorAll("[data-f]").forEach((f) => {
         const k = f.dataset.f;
         let v = f.value.trim();
-        if (k === "rating") v = Math.max(1, Math.min(5, Math.round(Number(v))));
+        if (k === "rating") v = Math.max(0, Math.min(5, Math.round(Number(v) || 0)));
         else if (k === "service" || k.startsWith("text_")) v = v || null;
         if (String(v ?? "") !== String(r[k] ?? "")) patch[k] = v;
       });

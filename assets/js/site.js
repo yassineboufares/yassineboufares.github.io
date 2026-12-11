@@ -16,7 +16,8 @@ const page = document.body.dataset.page;
 const isHome = page === "home";
 const sectionHref = (id) => (isHome ? `#${id}` : `${ROOT}index.html#${id}`);
 
-const NAV = ["services", "work", "humai", "about", "experience", "reviews", "contact"];
+// Story order: who I am → what I offer → my work → what clients say → contact.
+const NAV = ["about", "services", "work", "reviews", "contact"];
 const navTarget = (id) => (id === "reviews" ? "testimonials" : id);
 
 /**
@@ -44,6 +45,7 @@ function renderHeader() {
   if (!el) return;
   el.className = "site-header";
   el.innerHTML = `
+    <span class="scroll-progress" aria-hidden="true"></span>
     <div class="header-inner glass">
       <a class="brand" href="${isHome ? "#top" : ROOT + "index.html"}" aria-label="${esc(profile.name)} — ${t("home")}">
         ${brandLogo()}
@@ -140,8 +142,22 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && menuOpen) { header._setOpen?.(false); header.querySelector(".menu-toggle")?.focus(); }
 });
 window.matchMedia("(min-width: 1100px)").addEventListener("change", (e) => e.matches && document.getElementById("site-header")._setOpen?.(false));
-const onScroll = () => document.getElementById("site-header")?.classList.toggle("is-scrolled", window.scrollY > 12);
+// Header background + reading-progress bar (one rAF-throttled scroll handler).
+let scrollTick = false;
+const onScroll = () => {
+  if (scrollTick) return;
+  scrollTick = true;
+  requestAnimationFrame(() => {
+    scrollTick = false;
+    const header = document.getElementById("site-header");
+    if (!header) return;
+    header.classList.toggle("is-scrolled", window.scrollY > 12);
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    header.style.setProperty("--progress", max > 0 ? (window.scrollY / max).toFixed(4) : 0);
+  });
+};
 window.addEventListener("scroll", onScroll, { passive: true });
+window.addEventListener("resize", onScroll, { passive: true });
 
 /** Highlight the nav item for the section in view (home page only). */
 let spy;

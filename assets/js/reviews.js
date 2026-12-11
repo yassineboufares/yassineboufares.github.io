@@ -1,14 +1,15 @@
 /**
- * Public client reviews.
- * Visitors read approved reviews and add their own (no account) in a form that opens
- * in a modal on the page. Storage: Supabase Free (Postgres + Row Level Security).
- * The database validates input, blocks spam, rate-limits and stores every new review
- * as "pending": it is shown only after approval in /admin/.
+ * Testimonials carousel + public client reviews.
+ * The carousel shows the existing testimonials and every approved review (no photos/avatars).
+ * Visitors add a review in a modal form (no account, no email app). Storage: Supabase Free
+ * (Postgres + Row Level Security). The database validates input, blocks spam, rate-limits and
+ * stores every new review as "pending": it is shown only after approval in /admin/.
+ * Rating is optional: 0 = no rating.
  */
 import { configured, fetchApprovedReviews, submitReview } from "./api.js";
 import { t, lang, L, fmtDate, fmtNumber } from "./i18n.js";
 import { icons } from "./icons.js";
-import { initMagnetic } from "./motion.js";
+import { initMagnetic, reduceMotion } from "./motion.js";
 import { services } from "../../data/services.js";
 
 const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -16,8 +17,6 @@ const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<
 let cache = null;          // approved reviews, kept across language switches (no refetch)
 let loadPromise = null;
 let submitted = false;     // a review was sent in this visit (shows the "pending approval" note)
-const PAGE = 6;
-let shown = PAGE;
 const showOriginal = new Set();
 
 /* ── Stars ─────────────────────────────────────────────── */
@@ -30,12 +29,12 @@ export function starsHTML(value, { size = 18, cls = "" } = {}) {
     <span class="stars-base">${row(false)}</span><span class="stars-fill">${row(true)}</span></span>`;
 }
 
-/* ── Stats ─────────────────────────────────────────────── */
+/* ── Stats (rated reviews only: 0 means "no rating") ──── */
 export function computeStats(list) {
-  const total = list.length;
-  const avg = total ? list.reduce((s, r) => s + Number(r.rating), 0) / total : 0;
-  const dist = [5, 4, 3, 2, 1].map((n) => ({ n, count: list.filter((r) => Math.round(Number(r.rating)) === n).length }));
-  return { total, avg: Math.round(avg * 10) / 10, dist };
+  const rated = list.filter((r) => Number(r.rating) > 0);
+  const total = rated.length;
+  const avg = total ? rated.reduce((s, r) => s + Number(r.rating), 0) / total : 0;
+  return { total, avg: Math.round(avg * 10) / 10 };
 }
 
 /** Text for the visitor's language: a stored translation if there is one, otherwise the original. */
@@ -44,25 +43,18 @@ export function pickText(r, want = lang()) {
   const canTranslate = r.lang && r.lang !== want && tr && tr.trim();
   return canTranslate ? { text: tr, translated: true } : { text: r.body, translated: false };
 }
-/** Free, no-API fallback: open the review in Google Translate's website. */
 const translateLink = (text, to) => `https://translate.google.com/?sl=auto&tl=${to}&op=translate&text=${encodeURIComponent(text.slice(0, 1800))}`;
+const langName = (code) => t("lang." + code);
 
 /* ── Render ────────────────────────────────────────────── */
-export function renderReviews(root) {
+let opts = { testimonials: [], nav: null };
+export function renderReviews(root, options = {}) {
   if (!root) return;
-  if (!configured()) {
-    // No backend connected: say so plainly (no mailto, no fake form, no empty rating box).
-    root.innerHTML = `<div class="rev-top is-single">${ctaHTML(t("rev.notOpen"), { closed: true })}</div>`;
-    return;
-  }
+  opts = { ...opts, ...options };
+  if (!configured()) { paint(root, { closed: true }); return; }
   if (cache) { paint(root); return; }
-  root.innerHTML = `<div class="rev-top is-single"><div class="rev-summary glass is-loading" aria-busy="true"><span class="spinner" aria-hidden="true"></span></div></div>`;
-  load().then(() => root.isConnected && paint(root)).catch(() => {
-    if (!root.isConnected) return;
-    root.innerHTML = `<div class="rev-top is-single">${ctaHTML(t("rev.loadError"))}</div>`;
-    root.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-in"));
-    bindCta(root);
-  });
+  paint(root, { loading: true });
+  load().then(() => root.isConnected && paint(root)).catch(() => root.isConnected && paint(root, { note: t("rev.loadError") }));
 }
 function load(force = false) {
   if (force) loadPromise = null;
@@ -70,42 +62,23 @@ function load(force = false) {
   return loadPromise;
 }
 
-/** Rating summary — only rendered when at least one review is approved. */
-function summaryHTML(stats) {
-  const { total, avg, dist } = stats;
-  const max = Math.max(1, ...dist.map((d) => d.count));
-  const count = total === 1 ? t("rev.basedOn1") : t("rev.basedOn", { n: total });
+/** Existing testimonial (data/testimonials.js) as a carousel card. */
+function staticCard(x) {
   return `
-  <div class="rev-summary glass reveal" aria-live="polite">
-    <p class="rev-summary-label">${t("rev.average")}</p>
-    <div class="rev-avg"><span class="rev-avg-num">${fmtNumber(avg, 1)}</span><span class="rev-avg-of">/ 5</span></div>
-    ${starsHTML(avg, { size: 24, cls: "stars-lg" })}
-    <p class="rev-count">${count}</p>
-    <ul class="rev-dist" role="list">${dist.map((d) => `
-      <li><span class="rev-dist-n">${d.n}</span><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="${STAR}" fill="currentColor"/></svg>
-      <span class="rev-dist-bar"><i style="--w:${(d.count / max) * 100}%"></i></span><span class="rev-dist-c">${d.count}</span><span class="sr-only">${t("rev.stars", { n: d.n })}</span></li>`).join("")}</ul>
-  </div>`;
+  <li class="t-slide">
+    <figure class="t-card glass">
+      <span class="t-quote" aria-hidden="true">${icons.quote}</span>
+      <blockquote class="t-text"><p>${esc(L(x.quote))}</p></blockquote>
+      <figcaption class="t-who">
+        <b>${x.author ? esc(x.author) : t("rev.client")}</b>
+        <span>${esc(L(x.context))}</span>
+      </figcaption>
+    </figure>
+  </li>`;
 }
 
-/** "Share your experience" card. The button opens the review form in a modal on this page. */
-function ctaHTML(note = "", { closed = false } = {}) {
-  return `
-  <div class="rev-cta glass reveal">
-    ${note ? `<p class="rev-note" aria-live="polite">${note}</p>` : ""}
-    ${submitted ? `<p class="rev-success" role="status" tabindex="-1">${icons.alert} ${t("rf.successPending")}</p>` : ""}
-    <div class="rev-cta-head">
-      <div>
-        <h3>${t("rf.title")}</h3>
-        <p>${t("rf.intro")}</p>
-      </div>
-      ${closed ? "" : `<button class="btn btn-primary rev-open" type="button" aria-haspopup="dialog" aria-controls="review-modal"><span class="btn-label">${t("rev.write")}</span> ${icons.arrow}</button>`}
-    </div>
-  </div>`;
-}
-
-const langName = (code) => t("lang." + code);
-
-function cardHTML(r) {
+/** Approved public review as a carousel card. */
+function reviewCard(r) {
   const want = lang();
   const p = showOriginal.has(r.id) ? { text: r.body, translated: false } : pickText(r, want);
   const hasTr = r.lang && r.lang !== want && r[`text_${want}`];
@@ -113,43 +86,103 @@ function cardHTML(r) {
   let tr = "";
   if (hasTr) tr = `<span class="review-tr">${p.translated ? t("rev.translatedFrom", { lang: langName(r.lang) }) + " · " : ""}<button type="button" class="link-btn" data-toggle="${esc(r.id)}">${p.translated ? t("rev.showOriginal") : t("rev.showTranslation")}</button></span>`;
   else if (foreign) tr = `<span class="review-tr"><a class="link-btn" href="${translateLink(r.body, want)}" target="_blank" rel="noopener noreferrer">${t("rev.translate")}<span class="sr-only">${t("newtab")}</span></a></span>`;
+  const rating = Number(r.rating) || 0;
   return `
-  <li>
-    <article class="review-card glass" data-id="${esc(r.id)}">
-      <header class="review-head">
-        <span class="review-avatar" aria-hidden="true">${esc((r.name || "?").trim().charAt(0).toUpperCase())}</span>
-        <div>
-          <h3 class="review-name" dir="auto">${esc(r.name)}</h3>
-          ${r.service ? `<p class="review-service" dir="auto">${esc(r.service)}</p>` : ""}
-        </div>
-        ${starsHTML(r.rating, { size: 16 })}
-      </header>
-      <blockquote class="review-text" dir="auto" ${p.translated ? `lang="${want}"` : r.lang ? `lang="${esc(r.lang)}"` : ""}><p>${esc(p.text)}</p></blockquote>
-      <footer class="review-foot">
-        <time datetime="${esc(r.created_at)}">${fmtDate(r.created_at)}</time>
-        ${tr}
+  <li class="t-slide">
+    <article class="t-card glass" data-id="${esc(r.id)}">
+      ${rating > 0 ? starsHTML(rating, { size: 17, cls: "t-stars" }) : `<span class="t-quote" aria-hidden="true">${icons.quote}</span>`}
+      <blockquote class="t-text" dir="auto" ${p.translated ? `lang="${want}"` : r.lang ? `lang="${esc(r.lang)}"` : ""}><p>${esc(p.text)}</p></blockquote>
+      <footer class="t-who">
+        <b dir="auto">${esc(r.name)}</b>
+        ${r.service ? `<span dir="auto">${esc(r.service)}</span>` : ""}
+        <span class="t-foot"><time datetime="${esc(r.created_at)}">${fmtDate(r.created_at)}</time>${tr ? " · " + tr : ""}</span>
       </footer>
     </article>
   </li>`;
 }
 
-function paint(root) {
+/** "Share your experience" card; the button opens the review form in a modal on this page. */
+function ctaHTML({ closed = false, note = "", stats = null } = {}) {
+  return `
+  <div class="rev-cta glass reveal">
+    ${note ? `<p class="rev-note" aria-live="polite">${note}</p>` : ""}
+    ${submitted ? `<p class="rev-success" role="status" tabindex="-1">${icons.alert} ${t("rf.successPending")}</p>` : ""}
+    <div class="rev-cta-head">
+      <div>
+        <h3>${t("rf.title")}</h3>
+        <p>${closed ? t("rev.notOpen") : t("rf.intro")}</p>
+      </div>
+      ${stats?.total ? `<div class="rev-score" aria-label="${esc(t("rev.average"))}"><b>${fmtNumber(stats.avg, 1)}</b>${starsHTML(stats.avg, { size: 16 })}<small>${stats.total === 1 ? t("rev.basedOn1") : t("rev.basedOn", { n: stats.total })}</small></div>` : ""}
+      ${closed ? "" : `<button class="btn btn-primary rev-open" type="button" aria-haspopup="dialog" aria-controls="review-modal"><span class="btn-label">${t("rev.write")}</span> ${icons.arrow}</button>`}
+    </div>
+  </div>`;
+}
+
+function paint(root, { closed = false, loading = false, note = "" } = {}) {
   const list = cache || [];
   const stats = computeStats(list);
   root.innerHTML = `
-    ${stats.total ? `<div class="rev-top">${summaryHTML(stats)}${ctaHTML()}</div>` : `<div class="rev-top is-single">${ctaHTML()}</div>`}
-    ${list.length ? `<ul class="review-grid" role="list">${list.slice(0, shown).map(cardHTML).join("")}</ul>` : ""}
-    ${list.length > shown ? `<div class="rev-more"><button class="btn btn-glass" type="button" data-more><span class="btn-label">${t("rev.more")}</span></button></div>` : ""}`;
-  root.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-in"));
+    <div class="t-carousel reveal" data-carousel>
+      <ul class="t-track" role="list" tabindex="0" aria-label="${esc(t("rev.title"))}">
+        ${opts.testimonials.map(staticCard).join("")}
+        ${list.map(reviewCard).join("")}
+        ${loading ? `<li class="t-slide t-slide-loading" aria-hidden="true"><div class="t-card glass"><span class="spinner"></span></div></li>` : ""}
+      </ul>
+      <div class="t-progress" aria-hidden="true"><span></span></div>
+    </div>
+    ${ctaHTML({ closed, note, stats })}`;
   root.querySelectorAll("[data-toggle]").forEach((b) => b.addEventListener("click", () => {
     const id = b.dataset.toggle;
     showOriginal.has(id) ? showOriginal.delete(id) : showOriginal.add(id);
+    const x = root.querySelector(".t-track").scrollLeft;
     paint(root);
+    root.querySelector(".t-track").scrollLeft = x;
     root.querySelector(`[data-toggle="${CSS.escape(id)}"]`)?.focus();
   }));
-  root.querySelector("[data-more]")?.addEventListener("click", () => { shown += PAGE; paint(root); });
-  bindCta(root);
+  if (root.dataset.painted) root.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-in"));
+  root.dataset.painted = "1";
+  initCarousel(root.querySelector("[data-carousel]"), opts.nav);
+  root.querySelector(".rev-open")?.addEventListener("click", (e) => openModal(root, e.currentTarget));
   initMagnetic(root);
+}
+
+/* ── Carousel: native scroll-snap (touch swipe for free) + arrows, drag, progress ── */
+function initCarousel(car, nav) {
+  if (!car) return;
+  const track = car.querySelector(".t-track");
+  const bar = car.querySelector(".t-progress span");
+  const rtl = () => document.documentElement.dir === "rtl";
+  const pos = () => Math.abs(track.scrollLeft);                  // RTL scrollLeft is negative
+  const max = () => Math.max(0, track.scrollWidth - track.clientWidth);
+  const step = () => (track.querySelector(".t-slide")?.getBoundingClientRect().width || 300) + parseFloat(getComputedStyle(track).columnGap || 0);
+  const update = () => {
+    const m = max(), p = pos();
+    bar.style.transform = `scaleX(${m ? Math.min(1, (p + track.clientWidth) / track.scrollWidth) : 1})`;
+    nav?.querySelector('[data-dir="-1"]')?.toggleAttribute("disabled", p < 4);
+    nav?.querySelector('[data-dir="1"]')?.toggleAttribute("disabled", p > m - 4);
+    nav?.classList.toggle("is-hidden", m < 4);
+  };
+  const go = (dir) => track.scrollBy({ left: dir * step() * (rtl() ? -1 : 1), behavior: reduceMotion ? "auto" : "smooth" });
+  if (nav) nav.querySelectorAll("[data-dir]").forEach((b) => { b.onclick = () => go(Number(b.dataset.dir)); });
+  track.addEventListener("scroll", update, { passive: true });
+  track.addEventListener("scrollend", update);
+  track.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); go((e.key === "ArrowRight" ? 1 : -1) * (rtl() ? -1 : 1)); }
+  });
+  // mouse drag on desktop (touch uses native swipe)
+  let drag = null;
+  track.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0 || e.target.closest("a, button")) return;
+    drag = { x: e.clientX, left: track.scrollLeft };
+    track.setPointerCapture(e.pointerId);
+    track.classList.add("is-dragging");
+  });
+  track.addEventListener("pointermove", (e) => { if (drag) track.scrollLeft = drag.left - (e.clientX - drag.x); });
+  const endDrag = () => { if (!drag) return; drag = null; track.classList.remove("is-dragging"); };
+  track.addEventListener("pointerup", endDrag);
+  track.addEventListener("pointercancel", endDrag);
+  new ResizeObserver(update).observe(track);
+  update();
 }
 
 /** Simple language guess for the original text (stored with the review). */
@@ -186,14 +219,15 @@ function modalHTML() {
           </select></div>
       </div>
       <div class="field">
-        <span class="label" id="r-rating-label">${t("rf.rating")} <span aria-hidden="true">*</span></span>
+        <span class="label" id="r-rating-label">${t("rf.rating")} <small>(${t("rf.optional")})</small></span>
         <div class="star-input-wrap">
           <div class="star-input int" id="r-rating" role="slider" tabindex="0" aria-labelledby="r-rating-label" aria-describedby="r-rating-hint"
-               aria-valuemin="1" aria-valuemax="5" aria-valuenow="0" aria-valuetext="${t("rf.ratingNone")}" data-value="">
+               aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-valuetext="${t("rf.ratingNone")}" data-value="0">
             ${starsHTML(0, { size: 36, cls: "stars-input" })}
             <span class="star-hits" aria-hidden="true">${[1, 2, 3, 4, 5].map((v) => `<i data-v="${v}"></i>`).join("")}</span>
           </div>
           <output class="star-value" for="r-rating" aria-hidden="true">${t("rf.ratingNone")}</output>
+          <button class="star-zero" type="button" data-zero hidden>${t("rf.clearRating")}</button>
         </div>
         <small class="hint" id="r-rating-hint">${t("rf.ratingHint")}</small>
       </div>
@@ -212,11 +246,6 @@ function modalHTML() {
   </dialog>`;
 }
 
-/** Wire the "Write a review" button: build a fresh modal (in the current language) and open it. */
-function bindCta(root) {
-  root.querySelector(".rev-open")?.addEventListener("click", (e) => openModal(root, e.currentTarget));
-}
-
 function openModal(root, opener) {
   document.getElementById("review-modal")?.remove();
   document.body.insertAdjacentHTML("beforeend", modalHTML());
@@ -229,36 +258,42 @@ function openModal(root, opener) {
     setTimeout(() => { dialog.close(); dialog.remove(); (document.contains(opener) ? opener : root.querySelector(".rev-open"))?.focus(); }, 180);
   };
   dialog.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", close));
-  dialog.addEventListener("cancel", (e) => { e.preventDefault(); close(); });              // Esc
-  dialog.addEventListener("click", (e) => { if (e.target === dialog) close(); });           // click on the backdrop
+  dialog.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
+  dialog.addEventListener("click", (e) => { if (e.target === dialog) close(); });
 
-  // Star slider (1–5)
+  // Star rating 0–5 (0 = no rating). Clicking the selected star again clears it.
   const slider = form.querySelector("#r-rating");
   const out = form.querySelector(".star-value");
   const stars = slider.querySelector(".stars");
+  const zero = form.querySelector("[data-zero]");
   const show = (v) => stars.style.setProperty("--pct", `${(v / 5) * 100}%`);
   const setVal = (v) => {
-    v = Math.max(1, Math.min(5, Math.round(v)));
+    v = Math.max(0, Math.min(5, Math.round(v)));
     slider.dataset.value = v;
     slider.setAttribute("aria-valuenow", v);
-    slider.setAttribute("aria-valuetext", `${v} / 5`);
-    out.textContent = `${v} / 5`;
+    slider.setAttribute("aria-valuetext", v ? `${v} / 5` : t("rf.ratingNone"));
+    out.textContent = v ? `${v} / 5` : t("rf.ratingNone");
+    zero.hidden = !v;
     show(v);
-    slider.closest(".field").classList.remove("is-invalid");
+    if (v && !reduceMotion) {
+      const svg = stars.querySelectorAll(".stars-fill svg")[v - 1];
+      svg?.animate([{ transform: "scale(1)" }, { transform: "scale(1.35)" }, { transform: "scale(1)" }], { duration: 380, easing: "cubic-bezier(.16,1,.3,1)" });
+    }
   };
   slider.querySelectorAll(".star-hits i").forEach((hit) => {
-    hit.addEventListener("click", () => setVal(Number(hit.dataset.v)));
+    hit.addEventListener("click", () => { const v = Number(hit.dataset.v); setVal(Number(slider.dataset.value) === v ? 0 : v); });
     hit.addEventListener("pointerenter", () => show(Number(hit.dataset.v)));
   });
   slider.addEventListener("pointerleave", () => show(Number(slider.dataset.value || 0)));
+  zero.addEventListener("click", () => { setVal(0); slider.focus(); });
   slider.addEventListener("keydown", (e) => {
     const cur = Number(slider.dataset.value || 0);
     const rtl = document.documentElement.dir === "rtl";
     const map = { ArrowRight: rtl ? -1 : 1, ArrowUp: 1, ArrowLeft: rtl ? 1 : -1, ArrowDown: -1 };
-    if (e.key in map) { e.preventDefault(); setVal((cur || (map[e.key] > 0 ? 0 : 6)) + map[e.key]); }
-    else if (e.key === "Home") { e.preventDefault(); setVal(1); }
+    if (e.key in map) { e.preventDefault(); setVal(cur + map[e.key]); }
+    else if (e.key === "Home") { e.preventDefault(); setVal(0); }
     else if (e.key === "End") { e.preventDefault(); setVal(5); }
-    else if (/^[1-5]$/.test(e.key)) { e.preventDefault(); setVal(Number(e.key)); }
+    else if (/^[0-5]$/.test(e.key)) { e.preventDefault(); setVal(Number(e.key)); }
   });
 
   const text = form.querySelector("#r-text");
@@ -273,10 +308,7 @@ function openModal(root, opener) {
     form.querySelectorAll("[aria-invalid]").forEach((i) => i.removeAttribute("aria-invalid"));
     const fail = (msg, el) => { err.textContent = msg; err.hidden = false; if (el) { el.setAttribute("aria-invalid", "true"); el.focus(); } };
 
-    if (!name || !rating || !body) {
-      if (!rating) slider.closest(".field").classList.add("is-invalid");
-      return fail(t("rf.errRequired"), !name ? form.name : !rating ? slider : text);
-    }
+    if (!name || !body) return fail(t("rf.errRequired"), !name ? form.name : text);
     if (name.length < 2 || name.length > 80) return fail(t("rf.errName"), form.name);
     if (body.length < 10 || body.length > 2000) return fail(t("rf.errText"), text);
     if (/(https?:\/\/|www\.)/i.test(`${name} ${body}`)) return fail(t("rf.errLinks"), text);

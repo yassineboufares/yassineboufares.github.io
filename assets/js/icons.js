@@ -2,6 +2,9 @@
 const p = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
 
 export const icons = {
+  spark: p('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5"/>'),
+  compass: p('<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'),
+  grid: p('<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>'),
   instagram: p('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/>'),
   vimeo: p('<path d="M3 8.5c1.6-1.4 3.1-3 4.4-3 1.6 0 1.9 2.6 2.6 6 .6 2.6 1 4 1.7 4 .8 0 2.6-2.8 3.7-5 .9-1.8.3-3.2-1.3-2.4.9-3 3.1-4.4 5.3-4.1 1.9.3 2.1 2.6 1.4 4.6-1.3 3.7-5.6 9.7-8.4 9.9-2.6.2-3.3-3.6-4.3-7.6-.6-2.4-1-3.2-1.9-2.4L3 8.5Z"/>'),
   youtube: p('<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3V9Z" fill="currentColor"/>'),

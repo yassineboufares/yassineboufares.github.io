@@ -221,7 +221,7 @@ export function heroIntro(hero, { instant = false } = {}) {
     .from(titleWords, { y: 28, opacity: 0, filter: "blur(6px)", duration: 1, stagger: 0.12, clearProps: "filter" }, 0.65)
     .from(hero.querySelector(".role-underline"), { scaleX: 0, transformOrigin: "left center", duration: 1.2, ease: "expo.inOut" }, 1.0)
     .from(hero.querySelectorAll(".hero-lead, .hero-actions > *, .hero-insta"), { y: 24, opacity: 0, duration: 0.9, stagger: 0.07 }, 1.0)
-    .from(hero.querySelectorAll(".metric"), { y: 30, opacity: 0, duration: 0.9, stagger: 0.08 }, 1.25);
+    .from(hero.querySelector(".portrait"), { y: 48, opacity: 0, duration: 1.5, clearProps: "transform,opacity" }, 0.25);
 
   // Portrait: yellow wipe crosses, image is unmasked behind it
   if (frame && wipe) {
@@ -230,7 +230,8 @@ export function heroIntro(hero, { instant = false } = {}) {
       .set(frame, { clipPath: "inset(0% 0% 0% 0%)" }, 0.95)
       .to(wipe, { scaleY: 0, transformOrigin: "50% 0%", duration: 0.8, ease: "expo.out" }, 0.95)
       .from(img, { scale: 1.25, duration: 1.8, ease: "expo.out" }, 0.95)
-      .from(hero.querySelectorAll(".portrait-cap > *, .frame-tag"), { y: 12, opacity: 0, duration: 0.7, stagger: 0.08 }, 1.4);
+      .from(hero.querySelectorAll(".portrait-cap > *"), { y: 12, opacity: 0, duration: 0.7, stagger: 0.08 }, 1.4)
+      .from(hero.querySelectorAll(".portrait-corner"), { scale: 0.4, opacity: 0, duration: 1, stagger: 0.1 }, 1.2);
   }
   // Amazigh glyphs draw on, then drift
   tl.fromTo(hero.querySelectorAll(".hero-glyph path"), { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.4, stagger: 0.15, ease: "power2.inOut" }, 0.4);
@@ -267,21 +268,12 @@ function ambient(hero, glyphs) {
   }
 }
 
-/** Running SMPTE-style timecode (25 fps) — a small editor's signature. One loop, re-targets after re-renders. */
-let tcStarted = false;
-export function startTimecode() {
-  const fps = 25, t0 = performance.now();
-  const pad = (n) => String(n).padStart(2, "0");
-  const render = (ms) => {
-    const el = document.querySelector("[data-timecode]");
-    if (!el) return;
-    const f = Math.floor((ms / 1000) * fps);
-    el.textContent = `${pad(Math.floor(f / (fps * 3600)))}:${pad(Math.floor(f / (fps * 60)) % 60)}:${pad(Math.floor(f / fps) % 60)}:${pad(f % fps)}`;
-  };
-  if (reduceMotion || tcStarted) { if (reduceMotion) render(0); return; }
-  tcStarted = true;
-  const loop = (now) => { if (!document.hidden && window.scrollY < window.innerHeight * 1.5) render(now - t0); requestAnimationFrame(loop); };
-  requestAnimationFrame(loop);
+/** Category switch / content swap: cards rise in with a short stagger. */
+export function swapIn(items) {
+  const list = [...items];
+  if (!list.length) return;
+  if (!hasGsap) return;
+  gsap.fromTo(list, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.05, ease: EASE, clearProps: "transform,opacity", overwrite: true });
 }
 
 export function refresh() { if (hasGsap) ScrollTrigger.refresh(); }
