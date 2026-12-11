@@ -1,7 +1,7 @@
 import { profile } from "../../data/profile.js";
 import { experience } from "../../data/experience.js";
 import { services } from "../../data/services.js";
-import { software, aiTools } from "../../data/skills.js";
+import { software, aiTools, design } from "../../data/skills.js";
 import { testimonials } from "../../data/testimonials.js";
 import { projects } from "../../data/projects.js";
 import { categories } from "../../data/categories.js";
@@ -80,7 +80,7 @@ function renderHero() {
       </div>
     </div>
   </div>
-  <a class="scroll-cue" href="#about" aria-label="${t("scroll.about")}"><span></span></a>`;
+  <a class="scroll-cue" href="#services" aria-label="${t("scroll.next")}"><span></span></a>`;
 
   const img = $(".portrait img");
   const markMissing = () => $(".portrait").classList.add("is-missing");
@@ -294,7 +294,6 @@ function renderTestimonials() {
   <div class="zellige-bg" aria-hidden="true"></div>
   <div class="container">
     ${head("06", "rev.kicker", "rev.title")}
-    <div id="reviews-root" class="reviews-root"></div>
     <ul class="testimonial-grid" role="list">
       ${testimonials.map((x) => `
         <li class="reveal">
@@ -305,6 +304,7 @@ function renderTestimonials() {
           </figure>
         </li>`).join("")}
     </ul>
+    <div id="reviews-root" class="reviews-root"></div>
   </div>`;
   renderReviews($("#reviews-root"));
 }
@@ -325,6 +325,17 @@ function renderSkills() {
         <ul class="skill-list" role="list">${software.map(bar).join("")}</ul>
         <h3 id="h-ai" class="panel-sub">${t("skills.ai")} <small>${t("skills.aiNote")}</small></h3>
         <ul class="skill-list" role="list">${aiTools.map(bar).join("")}</ul>
+        <h3 id="h-design" class="panel-sub">${t("skills.design")} <small>${t("skills.designNote")}</small></h3>
+        <ul class="design-list" role="list">
+          ${design.map((d) => `
+          <li class="design-skill">
+            <a class="design-link" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(L(d.name))} — ${esc(d.project)} (${esc(d.platform)})${t("newtab")}">
+              <span class="design-icon" aria-hidden="true">${icons.behance}</span>
+              <span class="design-text"><b><bdi>${esc(d.project)}</bdi></b><small>${t("skills.designCta")}</small></span>
+              ${icons.external}${nt()}
+            </a>
+          </li>`).join("")}
+        </ul>
       </section>
       <div class="skills-side">
         <section class="panel glass reveal" aria-labelledby="h-edu">

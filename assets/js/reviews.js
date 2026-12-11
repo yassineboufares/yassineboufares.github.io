@@ -8,6 +8,7 @@ import { configured, fetchApprovedReviews, submitReview } from "./api.js";
 import { t, lang, fmtDate, fmtNumber } from "./i18n.js";
 import { icons } from "./icons.js";
 import { initMagnetic } from "./motion.js";
+import { profile } from "../../data/profile.js";
 
 const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -48,19 +49,29 @@ const translateLink = (text, to) => `https://translate.google.com/?sl=auto&tl=${
 /* ── Render ────────────────────────────────────────────── */
 export function renderReviews(root) {
   if (!root) return;
+  // No rating summary is shown until there is at least one published review:
+  // an empty "— / 5" with five empty stars reads as a zero rating.
   if (!configured()) {
     root.innerHTML = `
-      <div class="rev-top">
-        ${summaryHTML({ total: 0, avg: 0, dist: [] }, "none")}
-        <div class="rev-cta glass reveal"><p class="rev-closed">${icons.mail} ${t("rev.notOpen")}</p></div>
+      <div class="rev-top is-single">
+        <div class="rev-cta glass reveal">
+          <div class="rev-cta-head">
+            <div>
+              <h3>${t("rf.title")}</h3>
+              <p>${t("rev.notOpen")}</p>
+            </div>
+            <a class="btn btn-glass" href="mailto:${profile.contact.email}">${icons.mail} <span class="btn-label">${t("rev.emailFeedback")}</span></a>
+          </div>
+        </div>
       </div>`;
     return;
   }
   if (cache) { paint(root); return; }
-  root.innerHTML = `<div class="rev-top"><div class="rev-summary glass is-loading" aria-busy="true"><span class="spinner" aria-hidden="true"></span></div></div>`;
+  root.innerHTML = `<div class="rev-top is-single"><div class="rev-summary glass is-loading" aria-busy="true"><span class="spinner" aria-hidden="true"></span></div></div>`;
   load().then(() => root.isConnected && paint(root)).catch(() => {
     if (!root.isConnected) return;
-    root.innerHTML = `<div class="rev-top">${summaryHTML({ total: 0, avg: 0, dist: [] }, "error")}${ctaHTML()}</div>`;
+    root.innerHTML = `<div class="rev-top is-single">${ctaHTML(t("rev.loadError"))}</div>`;
+    root.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-in"));
     bindForm(root);
   });
 }
@@ -70,10 +81,11 @@ function load(force = false) {
   return loadPromise;
 }
 
-function summaryHTML(stats, state = "") {
+/** Rating summary — only rendered when at least one review is published. */
+function summaryHTML(stats) {
   const { total, avg, dist } = stats;
   const max = Math.max(1, ...dist.map((d) => d.count));
-  const count = state === "error" ? t("rev.loadError") : total === 0 ? (state === "none" ? "" : t("rev.none")) : total === 1 ? t("rev.basedOn1") : t("rev.basedOn", { n: total });
+  const count = total === 1 ? t("rev.basedOn1") : t("rev.basedOn", { n: total });
   return `
   <div class="rev-summary glass reveal" aria-live="polite">
     <p class="rev-summary-label">${t("rev.average")}</p>
@@ -86,12 +98,13 @@ function summaryHTML(stats, state = "") {
   </div>`;
 }
 
-function ctaHTML() {
+function ctaHTML(note = "") {
   if (formState.done) {
     return `<div class="rev-cta glass reveal"><p class="rev-success" role="status" tabindex="-1">${icons.mail} ${t(formState.done === "published" ? "rf.success" : "rf.successPending")}</p></div>`;
   }
   return `
   <div class="rev-cta glass reveal ${formState.open ? "is-open" : ""}">
+    ${note ? `<p class="rev-note" aria-live="polite">${note}</p>` : ""}
     <div class="rev-cta-head">
       <div>
         <h3>${t("rf.title")}</h3>
@@ -167,7 +180,7 @@ function paint(root) {
   const list = cache || [];
   const stats = computeStats(list);
   root.innerHTML = `
-    <div class="rev-top">${summaryHTML(stats)}${ctaHTML()}</div>
+    ${stats.total ? `<div class="rev-top">${summaryHTML(stats)}${ctaHTML()}</div>` : `<div class="rev-top is-single">${ctaHTML(t("rev.none"))}</div>`}
     ${list.length ? `<ul class="review-grid" role="list">${list.slice(0, shown).map(cardHTML).join("")}</ul>` : ""}
     ${list.length > shown ? `<div class="rev-more"><button class="btn btn-glass" type="button" data-more><span class="btn-label">${t("rev.more")}</span></button></div>` : ""}`;
   root.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-in"));
