@@ -1197,7 +1197,7 @@ html[lang="ar"] .design-meta { text-transform: none; letter-spacing: 0; }
 }
 @media (max-width: 620px) {
   .t-track { grid-auto-columns: 86%; gap: 12px; }
-  .work-tablist { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; border-radius: 20px; }
+  .work-tablist { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; border-radius: 20px; }
   .work-tab { flex-direction: column; justify-content: center; gap: 2px; padding: 10px 6px; border-radius: 14px; font-size: 0.84rem; line-height: 1.2; white-space: normal; text-align: center; }
   .work-tab-ink { border-radius: 14px; }
   .design-strip { gap: 6px; left: 10px; right: 10px; bottom: 10px; }
@@ -1343,4 +1343,12 @@ html[lang="ar"] .pv-meta { text-transform: none; letter-spacing: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pv-scroll { scroll-behavior: auto; }
+}
+/* v7 — About first, Reels-first portfolio, HUMAI typography, full CV at the end */
+#work .featured { margin: clamp(44px, 6vw, 72px) 0 0; }
+.humai-word i { display: inline-block; font-style: normal; }
+.cv-head-side { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; max-width: 420px; }
+.cv-head-side .section-note { max-width: none; }
+@media (max-width: 420px) {
+  .work-tablist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
