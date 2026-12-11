@@ -3,13 +3,14 @@ import { experience } from "../../data/experience.js";
 import { services } from "../../data/services.js";
 import { software, aiTools, design } from "../../data/skills.js";
 import { testimonials } from "../../data/testimonials.js";
+import { process, terms } from "../../data/process.js";
 import { projects } from "../../data/projects.js";
 import { categories } from "../../data/categories.js";
 import { icons } from "./icons.js";
 import { videoCard, initEmbeds } from "./embeds.js";
 import { ROOT, asset, esc, initScrollSpy, initCvButtons, onLangChange } from "./site.js";
 import { glyph, initDividers } from "./amazigh.js";
-import { animateScope, heroIntro, resetMotion, swapIn } from "./motion.js";
+import { animateScope, heroIntro, resetMotion, swapIn, hasGsap, reduceMotion } from "./motion.js";
 import { t, L, lang } from "./i18n.js";
 import { renderReviews } from "./reviews.js";
 import { openProject, initProjectRoute } from "./gallery.js";
@@ -77,7 +78,7 @@ function renderHero() {
       </div>
     </div>
   </div>
-  <a class="scroll-cue" href="#about" aria-label="${t("scroll.next")}"><span></span></a>`;
+  <a class="scroll-cue" href="#services" aria-label="${t("scroll.next")}"><span></span></a>`;
 
   const img = $(".portrait img");
   const markMissing = () => $(".portrait").classList.add("is-missing");
@@ -101,7 +102,7 @@ function renderAbout() {
   $("#about").innerHTML = `
   <div class="container">
     <span class="section-glyph" data-parallax="0.4" aria-hidden="true">${glyph("yaz", { size: 180, stroke: 0.7 })}</span>
-    ${head("01", "about.kicker", "about.title")}
+    ${head("06", "about.kicker", "about.title")}
     <div class="about-layout">
       <div class="about-body glass reveal">
         <p class="about-text">${esc(L(profile.summary))}</p>
@@ -110,10 +111,14 @@ function renderAbout() {
           <li><span>${t("about.focus")}</span>${t("about.focusText")}</li>
           <li><span>${t("about.fields")}</span>${t("about.fieldsText")}</li>
         </ul>
+        <div class="about-actions">
+          <a class="btn btn-primary" data-cv href="${asset(profile.cv)}">${icons.download}<span class="btn-label">${t("hero.cv")}</span></a>
+          <a class="text-link" href="#experience">${t("exp.kicker")} ${icons.arrow}</a>
+        </div>
       </div>
       <div class="about-side">
-        <dl class="about-stats">
-          ${stats.map((s) => `<div class="stat-card glass reveal"><dd><bdi>${esc(s.value)}</bdi></dd><dt>${esc(s.label)}</dt></div>`).join("")}
+        <dl class="about-stats" data-stagger>
+          ${stats.map((s) => `<div class="stat-card glass"><dd><bdi>${esc(s.value)}</bdi></dd><dt>${esc(s.label)}</dt></div>`).join("")}
         </dl>
         <div class="about-card glass reveal">
           <span class="about-card-icon" aria-hidden="true">${icons.spark}</span>
@@ -139,11 +144,12 @@ function renderExperience() {
   $("#experience").innerHTML = `
   <div class="container">
     ${head("", "exp.kicker", "exp.title")}
-    <ol class="timeline" role="list">
+    <ol class="timeline" role="list" data-timeline>
+      <li class="tl-line" aria-hidden="true"><span class="tl-fill"></span></li>
       ${[...experience].reverse().map((x, i) => `
-        <li class="timeline-item reveal ${i === 0 ? "is-latest" : ""}">
+        <li class="timeline-item ${i === 0 ? "is-latest" : ""}" data-step>
           <span class="timeline-dot" aria-hidden="true"></span>
-          <div class="timeline-card glass">
+          <div class="timeline-card glass" data-step-part>
             <p class="timeline-period">${esc(L(x.period))}</p>
             <h3>${esc(L(x.org))}</h3>
             <p>${esc(L(x.description))}</p>
@@ -200,7 +206,7 @@ function renderServices() {
   <div class="container">
     <header class="section-head section-head-row">
       <div>
-        <p class="kicker"><span class="kicker-num">02</span>${t("svc.kicker")}</p>
+        <p class="kicker"><span class="kicker-num">01</span>${t("svc.kicker")}</p>
         <h2 data-split>${t("svc.title")}</h2>
       </div>
       <div class="svc-head-side">
@@ -208,9 +214,9 @@ function renderServices() {
         <p class="section-note">${t("svc.note")}</p>
       </div>
     </header>
-    <ul class="services-grid" role="list">
+    <ul class="services-grid" role="list" data-stagger>
       ${services.map((x, i) => `
-        <li class="service-card glass reveal">
+        <li class="service-card glass">
           <span class="service-num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
           <span class="service-icon" aria-hidden="true">${icons[x.icon] || ""}</span>
           <h3>${esc(L(x.title))}</h3>
@@ -271,7 +277,7 @@ const catTitle = (slug) => L(categories.find((c) => c.slug === slug)?.title || "
 function featuredHTML() {
   return `
   <div class="featured glass reveal" id="featured">
-    <div class="featured-copy">
+    <div class="featured-copy" data-stagger>
       <p class="kicker kicker-feat">${icons.spark}${t("feat.kicker")}</p>
       <h3 class="featured-title" data-split>${t("feat.title")}</h3>
       <p class="featured-sub">${t("feat.sub")}</p>
@@ -344,7 +350,7 @@ function renderWork() {
   <div class="container">
     <header class="section-head section-head-row" data-anchor="selected">
       <div>
-        <p class="kicker"><span class="kicker-num">03</span>${t("work.kicker")}</p>
+        <p class="kicker"><span class="kicker-num">02</span>${t("work.kicker")}</p>
         <h2 data-split>${t("work.title")}</h2>
       </div>
       <p class="section-note">${t("work.note", { n: projects.length + design.reduce((a, d) => a + d.images.length, 0) })}</p>
@@ -413,6 +419,65 @@ function placeInk() {
   ink.style.transform = `translateX(${r.left - list.left}px)`;
 }
 
+/* ── 03 CREATIVE PROCESS — seven steps + project terms ─── */
+function renderProcess() {
+  const pad = (i) => String(i + 1).padStart(2, "0");
+  $("#process").innerHTML = `
+  <div class="container">
+    <header class="section-head section-head-row">
+      <div>
+        <p class="kicker"><span class="kicker-num">03</span>${t("proc.kicker")}</p>
+        <h2 data-split>${t("proc.title")}</h2>
+      </div>
+      <p class="section-note">${t("proc.note")}</p>
+    </header>
+    <div class="process" data-timeline>
+      <span class="tl-line" aria-hidden="true"><span class="tl-fill"></span></span>
+      <ol class="process-list" role="list">
+        ${process.map((s, i) => `
+        <li class="process-step" data-step>
+          <span class="process-node" aria-hidden="true">
+            <span class="process-num">${pad(i)}</span>
+            <span class="process-icon">${icons[s.icon] || ""}</span>
+          </span>
+          <article class="process-card glass" data-step-part>
+            <p class="process-label">${t("proc.step")} ${pad(i)}</p>
+            <h3>${esc(L(s.title))}</h3>
+            <p>${esc(L(s.text))}</p>
+            ${s.points ? `<ul class="process-points" role="list">${L(s.points).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+          </article>
+        </li>`).join("")}
+      </ol>
+    </div>
+    <details class="terms glass reveal" id="terms">
+      <summary>
+        <span class="terms-icon" aria-hidden="true">${icons.shield}</span>
+        <span class="terms-head"><b>${t("proc.terms")}</b><small>${t("proc.termsHint")}</small></span>
+        <span class="terms-chev" aria-hidden="true">${icons.chevron}</span>
+      </summary>
+      <div class="terms-body">
+        ${terms.map((x) => `
+        <section class="term" aria-labelledby="term-${x.id}">
+          <h3 id="term-${x.id}">${esc(L(x.title))}</h3>
+          ${L(x.body).map((p, i) => `<p>${esc(p)}</p>${i === 0 && x.list ? `<ul class="term-list" role="list">${L(x.list).map((li) => `<li>${esc(li)}</li>`).join("")}</ul>` : ""}`).join("")}
+        </section>`).join("")}
+      </div>
+    </details>
+    <div class="process-cta reveal">
+      <p>${t("proc.cta")}</p>
+      <a class="btn btn-primary" href="#contact"><span class="btn-label">${t("svc.cta")}</span> ${icons.arrow}</a>
+    </div>
+  </div>`;
+
+  // Opening the terms: the items cascade in
+  const det = $("#terms");
+  det.addEventListener("toggle", () => {
+    if (!det.open || !hasGsap) return;
+    window.gsap.fromTo(det.querySelectorAll(".term"), { opacity: 0, y: reduceMotion ? 8 : 24 },
+      { opacity: 1, y: 0, duration: reduceMotion ? 0.5 : 0.8, stagger: 0.07, ease: "expo.out", clearProps: "transform,opacity" });
+  });
+}
+
 /* ── 04 TESTIMONIALS + public reviews ──────────────────── */
 function renderTestimonials() {
   $("#testimonials").innerHTML = `
@@ -439,7 +504,7 @@ function renderContact() {
   <div class="container">
     <div class="contact glass reveal">
       <img class="contact-topo" src="${asset("assets/img/topo.svg")}" alt="" aria-hidden="true" loading="lazy" decoding="async">
-      <div class="contact-copy">
+      <div class="contact-copy" data-stagger>
         <p class="kicker"><span class="kicker-num">05</span>${t("contact.kicker")}</p>
         <h2 data-split>${t("contact.title")}</h2>
         <p>${t("contact.text")}</p>
@@ -520,8 +585,9 @@ document.fonts?.ready.then(() => { fitName(); placeInk(); });
 /* ── Render ────────────────────────────────────────────── */
 function render({ instant = false } = {}) {
   if (instant) resetMotion();
-  renderHero(); renderAbout(); renderExperience(); renderSkills();
-  renderServices(); renderHumai(); renderWork(); renderTestimonials(); renderContact();
+  // Client journey first (offer → work → process → proof → contact); CV for recruiters last.
+  renderHero(); renderServices(); renderHumai(); renderWork(); renderProcess();
+  renderTestimonials(); renderContact(); renderAbout(); renderExperience(); renderSkills();
   fitName();
   initDividers();
   heroIntro($("#hero"), { instant });

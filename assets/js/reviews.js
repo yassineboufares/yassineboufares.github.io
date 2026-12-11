@@ -9,7 +9,7 @@
 import { configured, fetchApprovedReviews, submitReview } from "./api.js";
 import { t, lang, L, fmtDate, fmtNumber } from "./i18n.js";
 import { icons } from "./icons.js";
-import { initMagnetic, reduceMotion } from "./motion.js";
+import { initMagnetic, reduceMotion, animateScope } from "./motion.js";
 import { services } from "../../data/services.js";
 
 const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -54,7 +54,7 @@ export function renderReviews(root, options = {}) {
   if (!configured()) { paint(root, { closed: true }); return; }
   if (cache) { paint(root); return; }
   paint(root, { loading: true });
-  load().then(() => root.isConnected && paint(root)).catch(() => root.isConnected && paint(root, { note: t("rev.loadError") }));
+  load().then(() => root.isConnected && paint(root, { animate: true })).catch(() => root.isConnected && paint(root, { note: t("rev.loadError"), animate: true }));
 }
 function load(force = false) {
   if (force) loadPromise = null;
@@ -118,12 +118,12 @@ function ctaHTML({ closed = false, note = "", stats = null } = {}) {
   </div>`;
 }
 
-function paint(root, { closed = false, loading = false, note = "" } = {}) {
+function paint(root, { closed = false, loading = false, note = "", animate = false } = {}) {
   const list = cache || [];
   const stats = computeStats(list);
   root.innerHTML = `
-    <div class="t-carousel reveal" data-carousel>
-      <ul class="t-track" role="list" tabindex="0" aria-label="${esc(t("rev.title"))}">
+    <div class="t-carousel" data-carousel>
+      <ul class="t-track" role="list" tabindex="0" aria-label="${esc(t("rev.title"))}" data-stagger data-from="side">
         ${opts.testimonials.map(staticCard).join("")}
         ${list.map(reviewCard).join("")}
         ${loading ? `<li class="t-slide t-slide-loading" aria-hidden="true"><div class="t-card glass"><span class="spinner"></span></div></li>` : ""}
@@ -139,7 +139,10 @@ function paint(root, { closed = false, loading = false, note = "" } = {}) {
     root.querySelector(".t-track").scrollLeft = x;
     root.querySelector(`[data-toggle="${CSS.escape(id)}"]`)?.focus();
   }));
-  if (root.dataset.painted) root.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-in"));
+  // first paint is animated with the rest of the page; after the reviews load, the new cards
+  // animate in when they come into view; later repaints (translation toggle) appear as they are
+  if (root.dataset.painted && animate) animateScope(root);
+  else if (root.dataset.painted) root.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-in"));
   root.dataset.painted = "1";
   initCarousel(root.querySelector("[data-carousel]"), opts.nav);
   root.querySelector(".rev-open")?.addEventListener("click", (e) => openModal(root, e.currentTarget));

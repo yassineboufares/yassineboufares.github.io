@@ -16,8 +16,8 @@ const page = document.body.dataset.page;
 const isHome = page === "home";
 const sectionHref = (id) => (isHome ? `#${id}` : `${ROOT}index.html#${id}`);
 
-// Story order: who I am → what I offer → my work → what clients say → contact.
-const NAV = ["about", "services", "work", "reviews", "contact"];
+// Client journey: what I offer → my work → how I work → what clients say → contact → CV.
+const NAV = ["services", "work", "process", "reviews", "contact", "about"];
 const navTarget = (id) => (id === "reviews" ? "testimonials" : id);
 
 /**

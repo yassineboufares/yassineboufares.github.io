@@ -67,12 +67,13 @@ export const fmtNumber = (n, digits = 1) => {
 /* ── Interface strings ────────────────────────────────────── */
 const DICT = {
   // navigation & chrome
-  "nav.about": { en: "About", fr: "À propos", ar: "نبذة" },
+  "nav.about": { en: "About & CV", fr: "Profil & CV", ar: "نبذة والسيرة" },
   "nav.experience": { en: "Experience", fr: "Parcours", ar: "الخبرة" },
   "nav.services": { en: "Services", fr: "Services", ar: "الخدمات" },
   "nav.work": { en: "Work", fr: "Projets", ar: "الأعمال" },
   "nav.reviews": { en: "Reviews", fr: "Avis", ar: "التقييمات" },
   "nav.contact": { en: "Contact", fr: "Contact", ar: "تواصل" },
+  "nav.process": { en: "Process", fr: "Méthode", ar: "طريقة العمل" },
   "nav.primary": { en: "Primary", fr: "Principale", ar: "الرئيسية" },
   "nav.mobile": { en: "Mobile", fr: "Mobile", ar: "الجوال" },
   "nav.footer": { en: "Footer", fr: "Pied de page", ar: "التذييل" },
@@ -86,7 +87,7 @@ const DICT = {
   "home": { en: "home", fr: "accueil", ar: "الرئيسية" },
   "footer.note": { en: "All videos remain hosted on their original platforms.", fr: "Toutes les vidéos restent hébergées sur leurs plateformes d’origine.", ar: "جميع الفيديوهات مستضافة على منصاتها الأصلية." },
   "footer.top": { en: "Back to top ↑", fr: "Haut de page ↑", ar: "العودة للأعلى ↑" },
-  "scroll.next": { en: "Scroll to About", fr: "Défiler vers « À propos »", ar: "انتقل إلى النبذة" },
+  "scroll.next": { en: "Scroll to Services", fr: "Défiler vers les services", ar: "انتقل إلى الخدمات" },
 
   "nav.humai": { en: "HUMAI", fr: "HUMAI", ar: "HUMAI" },
   "svc.available": { en: "Taking projects now", fr: "Disponible pour vos projets", ar: "متاح لاستقبال المشاريع" },
@@ -127,7 +128,14 @@ const DICT = {
   "hero.portraitAlt": { en: "Portrait of Yassine Boufares", fr: "Portrait de Yassine Boufares", ar: "صورة ياسين بوفارس" },
 
   // about
-  "about.kicker": { en: "About", fr: "À propos", ar: "نبذة" },
+  "about.kicker": { en: "About · Experience & CV", fr: "Profil · Parcours & CV", ar: "نبذة · الخبرة والسيرة الذاتية" },
+  "proc.kicker": { en: "My creative process", fr: "Ma méthode de travail", ar: "طريقة عملي" },
+  "proc.title": { en: "From first call<br>to final delivery.", fr: "Du premier appel<br>à la livraison finale.", ar: "من أول مكالمة<br>إلى التسليم النهائي." },
+  "proc.note": { en: "Seven clear steps, so you always know what happens next, what is included and when to pay.", fr: "Sept étapes claires : vous savez toujours ce qui suit, ce qui est inclus et quand payer.", ar: "سبع خطوات واضحة، لتعرف دائمًا ما الخطوة التالية وما المشمول ومتى تدفع." },
+  "proc.step": { en: "Step", fr: "Étape", ar: "الخطوة" },
+  "proc.terms": { en: "Project terms & important details", fr: "Conditions du projet & détails importants", ar: "شروط المشروع وتفاصيل مهمة" },
+  "proc.termsHint": { en: "Publication permissions, source files, formats, file retention and payment.", fr: "Autorisations de publication, fichiers sources, formats, conservation et paiement.", ar: "أذونات النشر، الملفات المصدرية، الصيغ، حفظ الملفات، والدفع." },
+  "proc.cta": { en: "Ready to start? Tell me about your project and we will book the discovery call.", fr: "Prêt à commencer ? Parlez-moi de votre projet et nous fixerons l’appel découverte.", ar: "جاهز للبدء؟ أخبرني عن مشروعك وسنحدد موعد مكالمة التعارف." },
   "about.statCompanies": { en: "Companies worked with", fr: "Entreprises accompagnées", ar: "شركات عملتُ معها" },
   "about.selfTitle": { en: "Self-taught", fr: "Autodidacte", ar: "تعلّم ذاتي" },
   "about.selfText": { en: "Skills built through hands-on projects and continuous learning.", fr: "Des compétences construites par la pratique et l’apprentissage continu.", ar: "مهارات بُنيت عبر المشاريع العملية والتعلّم المستمر." },
@@ -168,6 +176,8 @@ const DICT = {
   "pv.next": { en: "Next design", fr: "Design suivant", ar: "التصميم التالي" },
   "pv.behance": { en: "View on Behance", fr: "Voir sur Behance", ar: "شاهد على Behance" },
   "pv.thumbs": { en: "All designs in this project", fr: "Tous les designs du projet", ar: "كل تصاميم المشروع" },
+  "pv.scrollHint": { en: "scroll to view each design", fr: "faites défiler pour voir chaque design", ar: "مرّر لمشاهدة كل تصميم" },
+  "pv.end": { en: "You have seen every design in this project.", fr: "Vous avez vu tous les designs de ce projet.", ar: "شاهدت كل تصاميم هذا المشروع." },
   "pv.imageAlt": { en: "{project} — design {n} of {total}", fr: "{project} — design {n} sur {total}", ar: "{project} — التصميم {n} من {total}" },
   "work.examples": { en: "{n} examples", fr: "{n} exemples", ar: "{n} أعمال" },
   "work.open": { en: "Open category", fr: "Ouvrir la catégorie", ar: "افتح القسم" },
