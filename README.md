@@ -20,7 +20,7 @@ Plain HTML / CSS / JavaScript — **no framework, no build step, no dependencies
 
 ## Client reviews (free)
 
-Visitors leave a name, optional country, 1–5 stars and a review — no account. Reviews are stored in **Supabase Free** (no credit card) and published immediately; the database validates input, blocks spam and rate-limits. Optional private `/admin/` page to hide/delete or add translations.
+Visitors click **Write a review**, which opens a form in a modal on the page (no email app, no account): name, optional service, 1–5 stars and a review. Reviews are stored in **Supabase Free** as **pending**; the database validates input, blocks spam and rate-limits. Only reviews approved on the private `/admin/` page are shown publicly, under the existing testimonials.
 **Setup: follow `supabase/README.md`** (one SQL paste + two values in `data/config.js`). Until then the site says reviews are being set up and never shows fake ratings.
 
 ## Visual identity (v2)
