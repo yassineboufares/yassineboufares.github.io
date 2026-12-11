@@ -22,8 +22,8 @@ export const hasGsap = !!(gsap && ScrollTrigger) && override !== "off";
 export const gentle = hasGsap && reduceMotion;
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 const EASE = "expo.out";
-const K = gentle ? 0.35 : 1;          // movement distance factor
-const T = gentle ? 0.7 : 1;           // duration factor
+const K = gentle ? 0.6 : 1;           // movement distance factor
+const T = gentle ? 0.85 : 1;          // duration factor
 
 if (hasGsap) {
   gsap.registerPlugin(ScrollTrigger);
@@ -131,7 +131,7 @@ export function animateScope(scope = document, { instant = false } = {}) {
     // observe the parent: a fully clipped element has no visible area, so it would never "intersect"
     prep.push([m.parentElement || m, (i) => {
       gsap.to(m, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.3 * T, delay: i * 0.1, ease: "expo.inOut", clearProps: "clipPath" });
-      if (pic && !gentle) gsap.fromTo(pic, { scale: 1.18 }, { scale: 1, duration: 1.8, delay: i * 0.1 + 0.2, clearProps: "transform" });
+      if (pic) gsap.fromTo(pic, { scale: gentle ? 1.08 : 1.18 }, { scale: 1, duration: 1.8 * T, delay: i * 0.1 + 0.2, clearProps: "transform" });
     }]);
   });
 
@@ -155,7 +155,15 @@ export function animateScope(scope = document, { instant = false } = {}) {
     prep.push([g, () => gsap.to(paths, { strokeDashoffset: 0, duration: 2, ease: "power2.inOut" })]);
   });
 
-  // 8. Skill bars
+  // 8. Display words that rise letter by letter (HUMAI)
+  scope.querySelectorAll("[data-letters]:not([data-anim])").forEach((w) => {
+    w.dataset.anim = "1";
+    const letters = w.querySelectorAll("i");
+    gsap.set(letters, gentle ? { yPercent: 40, opacity: 0 } : { yPercent: 90, opacity: 0, rotate: 6 });
+    prep.push([w, () => gsap.to(letters, { yPercent: 0, opacity: 1, rotate: 0, duration: 1.1 * T, stagger: 0.09, ease: "expo.out", clearProps: "transform,opacity" })]);
+  });
+
+  // 9. Skill bars
   scope.querySelectorAll(".skill-list").forEach((list) => prep.push([list, () => list.closest(".panel")?.classList.add("bars-in")]));
 
   whenVisible(prep);

@@ -67,13 +67,14 @@ export const fmtNumber = (n, digits = 1) => {
 /* ── Interface strings ────────────────────────────────────── */
 const DICT = {
   // navigation & chrome
-  "nav.about": { en: "About & CV", fr: "Profil & CV", ar: "نبذة والسيرة" },
+  "nav.about": { en: "About", fr: "Profil", ar: "من أنا" },
   "nav.experience": { en: "Experience", fr: "Parcours", ar: "الخبرة" },
   "nav.services": { en: "Services", fr: "Services", ar: "الخدمات" },
   "nav.work": { en: "Work", fr: "Projets", ar: "الأعمال" },
   "nav.reviews": { en: "Reviews", fr: "Avis", ar: "التقييمات" },
   "nav.contact": { en: "Contact", fr: "Contact", ar: "تواصل" },
   "nav.process": { en: "Process", fr: "Méthode", ar: "طريقة العمل" },
+  "nav.cv": { en: "CV", fr: "CV", ar: "السيرة الذاتية" },
   "nav.primary": { en: "Primary", fr: "Principale", ar: "الرئيسية" },
   "nav.mobile": { en: "Mobile", fr: "Mobile", ar: "الجوال" },
   "nav.footer": { en: "Footer", fr: "Pied de page", ar: "التذييل" },
@@ -87,7 +88,7 @@ const DICT = {
   "home": { en: "home", fr: "accueil", ar: "الرئيسية" },
   "footer.note": { en: "All videos remain hosted on their original platforms.", fr: "Toutes les vidéos restent hébergées sur leurs plateformes d’origine.", ar: "جميع الفيديوهات مستضافة على منصاتها الأصلية." },
   "footer.top": { en: "Back to top ↑", fr: "Haut de page ↑", ar: "العودة للأعلى ↑" },
-  "scroll.next": { en: "Scroll to Services", fr: "Défiler vers les services", ar: "انتقل إلى الخدمات" },
+  "scroll.next": { en: "Scroll to About", fr: "Défiler vers le profil", ar: "انتقل إلى نبذة عني" },
 
   "nav.humai": { en: "HUMAI", fr: "HUMAI", ar: "HUMAI" },
   "svc.available": { en: "Taking projects now", fr: "Disponible pour vos projets", ar: "متاح لاستقبال المشاريع" },
@@ -128,7 +129,7 @@ const DICT = {
   "hero.portraitAlt": { en: "Portrait of Yassine Boufares", fr: "Portrait de Yassine Boufares", ar: "صورة ياسين بوفارس" },
 
   // about
-  "about.kicker": { en: "About · Experience & CV", fr: "Profil · Parcours & CV", ar: "نبذة · الخبرة والسيرة الذاتية" },
+  "about.kicker": { en: "About me", fr: "À propos", ar: "من أنا" },
   "proc.kicker": { en: "My creative process", fr: "Ma méthode de travail", ar: "طريقة عملي" },
   "proc.title": { en: "From first call<br>to final delivery.", fr: "Du premier appel<br>à la livraison finale.", ar: "من أول مكالمة<br>إلى التسليم النهائي." },
   "proc.note": { en: "Seven clear steps, so you always know what happens next, what is included and when to pay.", fr: "Sept étapes claires : vous savez toujours ce qui suit, ce qui est inclus et quand payer.", ar: "سبع خطوات واضحة، لتعرف دائمًا ما الخطوة التالية وما المشمول ومتى تدفع." },
@@ -149,8 +150,10 @@ const DICT = {
   "about.fieldsText": { en: "Advertising · Education · Media", fr: "Publicité · Éducation · Médias", ar: "الإعلان · التعليم · الإعلام" },
 
   // experience / services
-  "exp.kicker": { en: "Experience", fr: "Parcours", ar: "الخبرة" },
-  "exp.title": { en: "Professional timeline", fr: "Parcours professionnel", ar: "المسار المهني" },
+  "exp.kicker": { en: "Professional experience & CV", fr: "Expérience professionnelle & CV", ar: "الخبرة المهنية والسيرة الذاتية" },
+  "exp.title": { en: "Full CV", fr: "CV complet", ar: "السيرة الذاتية الكاملة" },
+  "exp.intro": { en: "Production partner for communication and marketing agencies and content companies, serving the agency and its clients.", fr: "Partenaire de production pour les agences de communication et de marketing et les sociétés de contenu, au service de l’agence et de ses clients.", ar: "شريك إنتاج لوكالات التواصل والتسويق وشركات المحتوى، لخدمة الوكالة وعملائها." },
+  "exp.link": { en: "Full experience & CV", fr: "Parcours complet & CV", ar: "الخبرة الكاملة والسيرة الذاتية" },
   "svc.kicker": { en: "Services — available now", fr: "Services — disponibles", ar: "الخدمات — متاحة الآن" },
   "svc.title": { en: "What I can do for you today", fr: "Ce que je peux faire pour vous aujourd’hui", ar: "ما يمكنني تقديمه لك اليوم" },
 
@@ -158,12 +161,14 @@ const DICT = {
   // work
   "work.kicker": { en: "Portfolio", fr: "Portfolio", ar: "معرض الأعمال" },
   "work.title": { en: "Selected work", fr: "Projets choisis", ar: "أعمال مختارة" },
-  "work.note": { en: "{n} pieces across three disciplines — video editing, motion graphics and graphic design — all viewable here on the site.", fr: "{n} réalisations dans trois disciplines — montage vidéo, motion design et design graphique — à voir ici, sur le site.", ar: "{n} عملًا في ثلاثة تخصصات — المونتاج والموشن جرافيك والتصميم الجرافيكي — يمكن مشاهدتها هنا على الموقع." },
+  "work.note": { en: "{n} pieces in four categories — reels, 2D animation, YouTube editing and graphic design — all viewable here on the site.", fr: "{n} réalisations en quatre catégories — reels, animation 2D, montage YouTube et design graphique — à voir ici, sur le site.", ar: "{n} عملًا في أربعة أقسام — الريلز، والرسوم المتحركة 2D، ومونتاج يوتيوب، والتصميم الجرافيكي — يمكن مشاهدتها هنا على الموقع." },
   "work.tabsLabel": { en: "Portfolio categories", fr: "Catégories du portfolio", ar: "أقسام معرض الأعمال" },
-  "work.tabVideo": { en: "Video Editing", fr: "Montage vidéo", ar: "المونتاج" },
-  "work.tabMotion": { en: "Motion Graphics", fr: "Motion design", ar: "الموشن جرافيك" },
+  "work.tabReels": { en: "Reels", fr: "Reels", ar: "الريلز" },
+  "work.tabMotion": { en: "2D Animation", fr: "Animation 2D", ar: "الرسوم المتحركة 2D" },
+  "work.tabYoutube": { en: "YouTube Editing", fr: "Montage YouTube", ar: "مونتاج يوتيوب" },
   "work.tabDesign": { en: "Graphic Design", fr: "Design graphique", ar: "التصميم الجرافيكي" },
-  "work.introVideo": { en: "Long-form YouTube edits and short-form vertical reels. Press play to watch here.", fr: "Montages YouTube longs et reels verticaux courts. Lancez la lecture ici même.", ar: "مونتاج فيديوهات يوتيوب الطويلة والريلز العمودية القصيرة. اضغط للتشغيل هنا مباشرة." },
+  "work.introReels": { en: "Short-form vertical edits for social media and personal brands. Press play to watch here.", fr: "Des montages verticaux courts pour les réseaux sociaux et les marques personnelles. Lancez la lecture ici même.", ar: "مونتاج عمودي قصير للسوشيال ميديا والعلامات الشخصية. اضغط للتشغيل هنا مباشرة." },
+  "work.introYoutube": { en: "Long-form edits for YouTube channels and educational content. Press play to watch here.", fr: "Des montages longs pour chaînes YouTube et contenus éducatifs. Lancez la lecture ici même.", ar: "مونتاج الفيديوهات الطويلة لقنوات يوتيوب والمحتوى التعليمي. اضغط للتشغيل هنا مباشرة." },
   "work.introMotion": { en: "Explanatory and promotional 2D animation.", fr: "Animation 2D explicative et promotionnelle.", ar: "رسوم متحركة ثنائية الأبعاد توضيحية وترويجية." },
   "work.seeFeatured": { en: "See the featured Ministry of Health project", fr: "Voir le projet phare du Ministère de la Santé", ar: "شاهد مشروع وزارة الصحة المميز" },
   "work.introDesign": { en: "Social media visuals. Open a project to browse every design in a full-screen gallery.", fr: "Visuels pour les réseaux sociaux. Ouvrez un projet pour parcourir chaque design en plein écran.", ar: "تصاميم لمواقع التواصل الاجتماعي. افتح المشروع لتصفّح كل التصاميم في معرض بملء الشاشة." },

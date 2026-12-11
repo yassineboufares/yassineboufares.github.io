@@ -16,9 +16,9 @@ const page = document.body.dataset.page;
 const isHome = page === "home";
 const sectionHref = (id) => (isHome ? `#${id}` : `${ROOT}index.html#${id}`);
 
-// Client journey: what I offer → my work → how I work → what clients say → contact → CV.
-const NAV = ["services", "work", "process", "reviews", "contact", "about"];
-const navTarget = (id) => (id === "reviews" ? "testimonials" : id);
+// Who I am → what I offer → my work → how I work → what clients say → contact → full CV.
+const NAV = ["about", "services", "work", "process", "reviews", "contact", "cv"];
+const navTarget = (id) => (id === "reviews" ? "testimonials" : id === "cv" ? "experience" : id);
 
 /**
  * Personal logo: the original SVG file (assets/img/logo.svg) shown unmodified. The file's

@@ -78,7 +78,7 @@ function renderHero() {
       </div>
     </div>
   </div>
-  <a class="scroll-cue" href="#services" aria-label="${t("scroll.next")}"><span></span></a>`;
+  <a class="scroll-cue" href="#about" aria-label="${t("scroll.next")}"><span></span></a>`;
 
   const img = $(".portrait img");
   const markMissing = () => $(".portrait").classList.add("is-missing");
@@ -102,7 +102,7 @@ function renderAbout() {
   $("#about").innerHTML = `
   <div class="container">
     <span class="section-glyph" data-parallax="0.4" aria-hidden="true">${glyph("yaz", { size: 180, stroke: 0.7 })}</span>
-    ${head("06", "about.kicker", "about.title")}
+    ${head("01", "about.kicker", "about.title")}
     <div class="about-layout">
       <div class="about-body glass reveal">
         <p class="about-text">${esc(L(profile.summary))}</p>
@@ -113,7 +113,7 @@ function renderAbout() {
         </ul>
         <div class="about-actions">
           <a class="btn btn-primary" data-cv href="${asset(profile.cv)}">${icons.download}<span class="btn-label">${t("hero.cv")}</span></a>
-          <a class="text-link" href="#experience">${t("exp.kicker")} ${icons.arrow}</a>
+          <a class="text-link" href="#experience">${t("exp.link")} ${icons.arrow}</a>
         </div>
       </div>
       <div class="about-side">
@@ -143,7 +143,17 @@ function renderAbout() {
 function renderExperience() {
   $("#experience").innerHTML = `
   <div class="container">
-    ${head("", "exp.kicker", "exp.title")}
+    <header class="section-head section-head-row">
+      <div>
+        <p class="kicker"><span class="kicker-num">08</span>${t("exp.kicker")}</p>
+        <h2 data-split>${t("exp.title")}</h2>
+      </div>
+      <div class="cv-head-side" data-stagger>
+        <p class="section-note">${t("exp.intro")}</p>
+        ${profile.availability.show ? `<p class="status-pill status-live"><i aria-hidden="true"></i>${esc(L(profile.availability.text))}</p>` : ""}
+        <a class="btn btn-primary" data-cv href="${asset(profile.cv)}">${icons.download}<span class="btn-label">${t("hero.cv")}</span></a>
+      </div>
+    </header>
     <ol class="timeline" role="list" data-timeline>
       <li class="tl-line" aria-hidden="true"><span class="tl-fill"></span></li>
       ${[...experience].reverse().map((x, i) => `
@@ -206,7 +216,7 @@ function renderServices() {
   <div class="container">
     <header class="section-head section-head-row">
       <div>
-        <p class="kicker"><span class="kicker-num">01</span>${t("svc.kicker")}</p>
+        <p class="kicker"><span class="kicker-num">02</span>${t("svc.kicker")}</p>
         <h2 data-split>${t("svc.title")}</h2>
       </div>
       <div class="svc-head-side">
@@ -243,18 +253,18 @@ function renderHumai() {
     <div class="humai reveal" aria-labelledby="humai-title">
       <div class="humai-grid-bg" aria-hidden="true"></div>
       <div class="humai-top">
-        <p class="kicker">${t("humai.kicker")}</p>
+        <p class="kicker"><span class="kicker-num">04</span>${t("humai.kicker")}</p>
         <p class="status-pill status-soon"><i aria-hidden="true"></i>${t("humai.status")}</p>
       </div>
-      <p class="humai-word" dir="ltr" aria-hidden="true">HUM<span>AI</span></p>
+      <p class="humai-word" dir="ltr" aria-hidden="true" data-letters>${[..."HUM"].map((c) => `<i>${c}</i>`).join("")}<span>${[..."AI"].map((c) => `<i>${c}</i>`).join("")}</span></p>
       <h2 id="humai-title" data-split>${t("humai.title")}</h2>
       <p class="humai-lead">${t("humai.lead")}</p>
-      <ul class="humai-pillars" role="list">
+      <ul class="humai-pillars" role="list" data-stagger>
         ${pillars.map((k) => `<li>${t(k)}</li>`).join(`<li class="plus" aria-hidden="true">+</li>`)}
       </ul>
       <div class="humai-future">
         <p class="humai-sub">${t("humai.futureTitle")}</p>
-        <ul class="humai-items" role="list">
+        <ul class="humai-items" role="list" data-stagger>
           ${items.map((k, i) => `<li><span class="humai-n">${String(i + 1).padStart(2, "0")}</span><span>${t(k)}</span><em>${t("humai.planned")}</em></li>`).join("")}
         </ul>
       </div>
@@ -265,11 +275,12 @@ function renderHumai() {
 
 /* ── 03 PORTFOLIO — featured project + three disciplines ─ */
 const TABS = [
-  { id: "video", key: "work.tabVideo", num: "01" },
+  { id: "reels", key: "work.tabReels", num: "01" },
   { id: "motion", key: "work.tabMotion", num: "02" },
-  { id: "design", key: "work.tabDesign", num: "03" },
+  { id: "youtube", key: "work.tabYoutube", num: "03" },
+  { id: "design", key: "work.tabDesign", num: "04" },
 ];
-let activeTab = "video";
+let activeTab = "reels";
 const featured = projects.find((p) => p.featured);
 const byCat = (slug) => projects.filter((p) => p.category === slug);
 const catTitle = (slug) => L(categories.find((c) => c.slug === slug)?.title || "");
@@ -305,15 +316,20 @@ const groupHead = (slug, n) => `
   </div>`;
 
 function panelHTML(id) {
-  if (id === "video") {
-    const yt = byCat("youtube"), reels = byCat("reels");
+  if (id === "reels") {
+    const reels = byCat("reels");
     return `
-      <p class="work-panel-intro">${t("work.introVideo")}</p>
-      <div class="work-group">${groupHead("youtube", yt.length)}
-        <div class="video-grid work-grid-landscape" data-grid="youtube">${yt.slice(0, 4).map((p, n) => videoCard(p, n)).join("")}</div>
-      </div>
+      <p class="work-panel-intro">${t("work.introReels")}</p>
       <div class="work-group">${groupHead("reels", reels.length)}
         <div class="video-grid video-grid-vertical work-grid-vertical" data-grid="reels">${reels.slice(0, 4).map((p, n) => videoCard(p, n)).join("")}</div>
+      </div>`;
+  }
+  if (id === "youtube") {
+    const yt = byCat("youtube");
+    return `
+      <p class="work-panel-intro">${t("work.introYoutube")}</p>
+      <div class="work-group">${groupHead("youtube", yt.length)}
+        <div class="video-grid work-grid-landscape" data-grid="youtube">${yt.slice(0, 4).map((p, n) => videoCard(p, n)).join("")}</div>
       </div>`;
   }
   if (id === "motion") {
@@ -350,12 +366,11 @@ function renderWork() {
   <div class="container">
     <header class="section-head section-head-row" data-anchor="selected">
       <div>
-        <p class="kicker"><span class="kicker-num">02</span>${t("work.kicker")}</p>
+        <p class="kicker"><span class="kicker-num">03</span>${t("work.kicker")}</p>
         <h2 data-split>${t("work.title")}</h2>
       </div>
       <p class="section-note">${t("work.note", { n: projects.length + design.reduce((a, d) => a + d.images.length, 0) })}</p>
     </header>
-    ${featuredHTML()}
     <div class="work-tabs reveal">
       <div class="work-tablist glass" role="tablist" aria-label="${t("work.tabsLabel")}">
         ${TABS.map((x) => `
@@ -366,6 +381,7 @@ function renderWork() {
       </div>
     </div>
     ${TABS.map((x) => `<div class="work-panel" role="tabpanel" id="panel-${x.id}" aria-labelledby="tab-${x.id}" tabindex="0" ${x.id === activeTab ? "" : "hidden"}></div>`).join("")}
+    ${featuredHTML()}
   </div>`;
 
   initEmbeds($("#featured-player"), [featured]);
@@ -416,7 +432,10 @@ function placeInk() {
   if (!ink || !on) return;
   const list = ink.parentElement.getBoundingClientRect(), r = on.getBoundingClientRect();
   ink.style.width = `${r.width}px`;
-  ink.style.transform = `translateX(${r.left - list.left}px)`;
+  ink.style.height = `${r.height}px`;
+  ink.style.top = "0"; ink.style.bottom = "auto";
+  // follows the tab in both directions, so it also works when tabs wrap onto two rows (phones)
+  ink.style.transform = `translate(${r.left - list.left - ink.parentElement.clientLeft}px, ${r.top - list.top - ink.parentElement.clientTop}px)`;
 }
 
 /* ── 03 CREATIVE PROCESS — seven steps + project terms ─── */
@@ -426,7 +445,7 @@ function renderProcess() {
   <div class="container">
     <header class="section-head section-head-row">
       <div>
-        <p class="kicker"><span class="kicker-num">03</span>${t("proc.kicker")}</p>
+        <p class="kicker"><span class="kicker-num">05</span>${t("proc.kicker")}</p>
         <h2 data-split>${t("proc.title")}</h2>
       </div>
       <p class="section-note">${t("proc.note")}</p>
@@ -485,7 +504,7 @@ function renderTestimonials() {
   <div class="container">
     <header class="section-head section-head-row">
       <div>
-        <p class="kicker"><span class="kicker-num">04</span>${t("rev.kicker")}</p>
+        <p class="kicker"><span class="kicker-num">06</span>${t("rev.kicker")}</p>
         <h2 data-split>${t("rev.title")}</h2>
       </div>
       <div class="t-nav" aria-label="${t("rev.navLabel")}" role="group">
@@ -505,7 +524,7 @@ function renderContact() {
     <div class="contact glass reveal">
       <img class="contact-topo" src="${asset("assets/img/topo.svg")}" alt="" aria-hidden="true" loading="lazy" decoding="async">
       <div class="contact-copy" data-stagger>
-        <p class="kicker"><span class="kicker-num">05</span>${t("contact.kicker")}</p>
+        <p class="kicker"><span class="kicker-num">07</span>${t("contact.kicker")}</p>
         <h2 data-split>${t("contact.title")}</h2>
         <p>${t("contact.text")}</p>
         <div class="contact-actions">
@@ -585,9 +604,9 @@ document.fonts?.ready.then(() => { fitName(); placeInk(); });
 /* ── Render ────────────────────────────────────────────── */
 function render({ instant = false } = {}) {
   if (instant) resetMotion();
-  // Client journey first (offer → work → process → proof → contact); CV for recruiters last.
-  renderHero(); renderServices(); renderHumai(); renderWork(); renderProcess();
-  renderTestimonials(); renderContact(); renderAbout(); renderExperience(); renderSkills();
+  // Who I am → offer → work → future project → process → proof → contact; full CV last.
+  renderHero(); renderAbout(); renderServices(); renderWork(); renderHumai(); renderProcess();
+  renderTestimonials(); renderContact(); renderExperience(); renderSkills();
   fitName();
   initDividers();
   heroIntro($("#hero"), { instant });
