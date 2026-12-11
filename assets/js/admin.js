@@ -75,7 +75,7 @@ function card(r) {
     <header class="admin-card-head">
       <div>
         <p class="admin-status s-${r.status}">${t("adm." + r.status)}</p>
-        <h3 dir="auto">${esc(r.name)}${r.country ? ` <small dir="auto">· ${esc(r.country)}</small>` : ""}</h3>
+        <h3 dir="auto">${esc(r.name)}${r.service ? ` <small dir="auto">· ${esc(r.service)}</small>` : ""}</h3>
         <p class="admin-meta">${starsHTML(r.rating, { size: 15 })} <b dir="ltr">${r.rating}/5</b> · <time datetime="${esc(r.created_at)}">${fmtDate(r.created_at)}</time></p>
       </div>
       <div class="admin-actions">
@@ -87,7 +87,7 @@ function card(r) {
     <div class="admin-fields">
       <div class="field-row">
         <div class="field"><label>${t("rf.name")}</label><input data-f="name" value="${esc(r.name)}" dir="auto"></div>
-        <div class="field"><label>${t("rf.country")}</label><input data-f="country" value="${esc(r.country || "")}" dir="auto"></div>
+        <div class="field"><label>${t("rf.service")}</label><input data-f="service" value="${esc(r.service || "")}" dir="auto" maxlength="80"></div>
       </div>
       <div class="field-row">
         <div class="field"><label>${t("rf.rating")}</label><input data-f="rating" type="number" min="1" max="5" step="1" value="${r.rating}" dir="ltr"></div>
@@ -152,7 +152,7 @@ async function act(el, action, btn) {
         const k = f.dataset.f;
         let v = f.value.trim();
         if (k === "rating") v = Math.max(1, Math.min(5, Math.round(Number(v))));
-        else if (k === "country" || k.startsWith("text_")) v = v || null;
+        else if (k === "service" || k.startsWith("text_")) v = v || null;
         if (String(v ?? "") !== String(r[k] ?? "")) patch[k] = v;
       });
       if (Object.keys(patch).length) {

@@ -16,7 +16,7 @@ const headers = (token, extra = {}) => ({
 });
 
 /** Columns that anonymous visitors may read (matches the column GRANT in the migration). */
-export const PUBLIC_COLUMNS = "id,created_at,name,country,rating,body,lang,text_ar,text_fr,text_en";
+export const PUBLIC_COLUMNS = "id,created_at,name,service,rating,body,lang,text_ar,text_fr,text_en";
 
 export class ApiError extends Error {
   constructor(status, body) { super(body?.message || body?.error || `HTTP ${status}`); this.status = status; this.body = body; }
@@ -34,12 +34,15 @@ async function request(path, opts = {}) {
 export function fetchApprovedReviews() {
   return request(`/rest/v1/reviews?select=${PUBLIC_COLUMNS}&status=eq.approved&order=created_at.desc&limit=300`, { headers: headers() });
 }
-/** Public insert (RLS: visitors may insert, never update/delete). The database trigger validates it. */
-export function submitReview({ name, country, rating, body, lang, hp, form_ms }) {
+/**
+ * Public insert (RLS: visitors may insert, never update/delete). The database trigger validates it,
+ * blocks spam and always stores it as "pending": it appears only after approval in /admin/.
+ */
+export function submitReview({ name, service, rating, body, lang, hp, form_ms }) {
   return request(`/rest/v1/reviews`, {
     method: "POST",
     headers: headers(null, { Prefer: "return=minimal" }),
-    body: JSON.stringify({ name, country: country || null, rating, body, lang, hp: hp || null, form_ms }),
+    body: JSON.stringify({ name, service: service || null, rating, body, lang, hp: hp || null, form_ms }),
   });
 }
 

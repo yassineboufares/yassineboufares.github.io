@@ -200,8 +200,7 @@ const DICT = {
   "rev.service": { en: "Service", fr: "Service", ar: "الخدمة" },
   "rev.write": { en: "Write a review", fr: "Laisser un avis", ar: "اكتب تقييمك" },
   "rev.loadError": { en: "Reviews couldn’t be loaded right now.", fr: "Les avis n’ont pas pu être chargés pour le moment.", ar: "تعذّر تحميل التقييمات حاليًا." },
-  "rev.notOpen": { en: "Worked with me? Public reviews will open on this page soon. Until then, I’d love to hear your feedback by email.", fr: "Nous avons travaillé ensemble ? Les avis publics ouvriront bientôt sur cette page. En attendant, vos retours sont les bienvenus par e-mail.", ar: "هل عملنا معًا؟ ستُفتح التقييمات العامة في هذه الصفحة قريبًا. إلى ذلك الحين، يسعدني أن أتلقى رأيك عبر البريد الإلكتروني." },
-  "rev.emailFeedback": { en: "Send feedback", fr: "Envoyer un avis", ar: "أرسل رأيك" },
+  "rev.notOpen": { en: "Public reviews are temporarily unavailable. Please check back soon.", fr: "Les avis publics sont temporairement indisponibles. Revenez bientôt.", ar: "التقييمات العامة غير متاحة مؤقتًا. يرجى العودة لاحقًا." },
   "rev.more": { en: "Show more reviews", fr: "Afficher plus d’avis", ar: "عرض المزيد من التقييمات" },
   "lang.en": { en: "English", fr: "anglais", ar: "الإنجليزية" },
   "lang.fr": { en: "French", fr: "français", ar: "الفرنسية" },
@@ -209,7 +208,9 @@ const DICT = {
 
   // review form
   "rf.title": { en: "Share your experience", fr: "Partagez votre expérience", ar: "شارك تجربتك" },
-  "rf.intro": { en: "No account needed. Your review is published on this page. You can write in Arabic, French or English.", fr: "Aucun compte nécessaire. Votre avis est publié sur cette page. Vous pouvez écrire en arabe, en français ou en anglais.", ar: "لا حاجة لإنشاء حساب. يُنشر تقييمك في هذه الصفحة. يمكنك الكتابة بالعربية أو الفرنسية أو الإنجليزية." },
+  "rf.intro": { en: "No account needed. Your review appears on this page after a quick check. You can write in Arabic, French or English.", fr: "Aucun compte nécessaire. Votre avis apparaît sur cette page après une rapide vérification. Vous pouvez écrire en arabe, en français ou en anglais.", ar: "لا حاجة لإنشاء حساب. يظهر تقييمك في هذه الصفحة بعد مراجعة سريعة. يمكنك الكتابة بالعربية أو الفرنسية أو الإنجليزية." },
+  "rf.close": { en: "Close", fr: "Fermer", ar: "إغلاق" },
+  "rf.errFast": { en: "Please take a moment to review your text, then send it again.", fr: "Prenez un instant pour relire votre texte, puis renvoyez-le.", ar: "يرجى أخذ لحظة لمراجعة نصك ثم إرساله مرة أخرى." },
   "rf.name": { en: "Name", fr: "Nom", ar: "الاسم" },
   "rf.company": { en: "Company or professional title", fr: "Entreprise ou titre professionnel", ar: "الشركة أو المسمى المهني" },
   "rf.optional": { en: "optional", fr: "facultatif", ar: "اختياري" },
