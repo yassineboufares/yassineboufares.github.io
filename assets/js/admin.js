@@ -5,7 +5,7 @@
  */
 import { configured, session, signIn, signOut, isAdmin, listReviews, updateReview, deleteReview } from "./api.js";
 import { t, lang, fmtDate } from "./i18n.js";
-import { langSwitch, esc } from "./site.js";
+import { langSwitch, esc, brandLogo } from "./site.js";
 import { setLang } from "./i18n.js";
 import { starsHTML } from "./reviews.js";
 
@@ -19,7 +19,7 @@ const LANG_NAME = (c) => t("lang." + c);
 function shell(inner) {
   root.innerHTML = `
     <header class="admin-head">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">YB</span><h1>${t("adm.title")}</h1></div>
+      <div class="brand">${brandLogo()}<h1>${t("adm.title")}</h1></div>
       <div class="admin-head-actions">
         ${langSwitch()}
         <a class="text-link" href="../index.html">${t("adm.backToSite")}</a>

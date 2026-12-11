@@ -31,14 +31,14 @@ function renderHero() {
     ${glyph("yaz", { size: 150, cls: "hero-glyph hg-3", stroke: 1 })}
   </div>
   <div class="container hero-wrap">
-    <p class="eyebrow"><span class="tz-yaz" aria-hidden="true">ⵣ</span>${esc(L(profile.location))}</p>
-    <h1 class="hero-title" aria-label="${esc(lang() === "ar" ? profile.nameAr : profile.name)}">
-      <span class="line" dir="ltr" aria-hidden="true">${letters(profile.firstName)}</span>
-      <span class="line line-2" dir="ltr" aria-hidden="true">${letters(profile.lastName)}</span>
-    </h1>
-    ${lang() === "ar" ? `<p class="hero-name-alt" aria-hidden="true">${esc(profile.nameAr)}</p>` : ""}
     <div class="hero-grid">
       <div class="hero-copy">
+        <p class="eyebrow"><span class="tz-yaz" aria-hidden="true">ⵣ</span>${esc(L(profile.location))}</p>
+        <h1 class="hero-title" aria-label="${esc(lang() === "ar" ? profile.nameAr : profile.name)}">
+          <span class="line" dir="ltr" aria-hidden="true">${letters(profile.firstName)}</span>
+          <span class="line line-2" dir="ltr" aria-hidden="true">${letters(profile.lastName)}</span>
+        </h1>
+        ${lang() === "ar" ? `<p class="hero-name-alt" aria-hidden="true">${esc(profile.nameAr)}</p>` : ""}
         <p class="hero-role">
           <span class="role-a">${esc(roleA)}</span> <span class="role-amp">${esc(amp)}</span>${amp === "و" ? "" : " "}<span class="role-b">${esc(roleB)}<span class="role-underline" aria-hidden="true"></span></span>
         </p>

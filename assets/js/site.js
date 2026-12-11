@@ -19,7 +19,14 @@ const sectionHref = (id) => (isHome ? `#${id}` : `${ROOT}index.html#${id}`);
 const NAV = ["services", "work", "humai", "about", "experience", "reviews", "contact"];
 const navTarget = (id) => (id === "reviews" ? "testimonials" : id);
 
-export const socialLinks = (cls = "social") => `
+/**
+ * Personal logo: the original SVG file (assets/img/logo.svg) shown unmodified. The file's
+ * artboard is 1080×1080 with the mark in the middle, so the viewBox frames just the mark.
+ */
+export const brandLogo = (cls = "brand-mark") =>
+  `<svg class="${cls}" viewBox="378 398 330 286" aria-hidden="true" focusable="false"><image href="${asset("assets/img/logo.svg")}" width="1080" height="1080"/></svg>`;
+
+export const socialLinks =(cls = "social") => `
   <ul class="${cls}" role="list">
     ${profile.social.map((s) => `
       <li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" aria-label="${s.label} — ${esc(s.handle)}${t("newtab")}" title="${s.label}">${icons[s.id]}</a></li>`).join("")}
@@ -39,7 +46,7 @@ function renderHeader() {
   el.innerHTML = `
     <div class="header-inner glass">
       <a class="brand" href="${isHome ? "#top" : ROOT + "index.html"}" aria-label="${esc(profile.name)} — ${t("home")}">
-        <span class="brand-mark" aria-hidden="true">YB</span>
+        ${brandLogo()}
         <span class="brand-name" dir="ltr">${esc(profile.name)}</span>
       </a>
       <nav class="main-nav" aria-label="${t("nav.primary")}">
@@ -99,7 +106,7 @@ function renderFooter() {
   el.innerHTML = `
     <div class="container footer-inner">
       <div class="footer-brand">
-        <span class="brand-mark" aria-hidden="true">YB</span>
+        ${brandLogo()}
         <div>
           <p class="footer-name" dir="ltr">${esc(profile.name)}</p>
           <p class="footer-title">${esc(L(profile.title))} · ${esc(L(profile.location))}</p>
