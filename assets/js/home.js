@@ -14,6 +14,7 @@ import { glyph, initDividers } from "./amazigh.js";
 import { animateScope, heroIntro, resetMotion, swapIn, hasGsap, reduceMotion } from "./motion.js";
 import { t, L, lang } from "./i18n.js";
 import { renderReviews } from "./reviews.js";
+import { sendContact } from "./api.js";
 import { openProject, initProjectRoute } from "./gallery.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -597,15 +598,20 @@ function renderContact() {
           </select>
         </div>
         <div class="field"><label for="f-msg">${t("form.message")}</label><textarea id="f-msg" name="message" rows="5" required></textarea></div>
+        <div class="hp-field" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label for="f-website">Website</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
         <p class="form-error" id="form-error" role="alert" hidden></p>
+        <p class="rev-success" id="form-success" role="status" tabindex="-1" hidden>${icons.alert} <span>${t("form.success")}</span></p>
         <button class="btn btn-primary btn-block" type="submit" aria-describedby="form-note"><span class="btn-label">${t("form.submit")}</span> ${icons.arrow}</button>
       </form>
     </div>
   </div>`;
 
-  // The project-enquiry form prepares an email to Yassine (it says so in its note); reviews use the on-site form.
-  $("#contact-form").addEventListener("submit", (e) => {
+  // The project-enquiry form sends the message from the page (Supabase anti-spam gate + Web3Forms email).
+  const startedAt = Date.now();
+  let sending = false;
+  $("#contact-form").addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (sending) return;
     const f = e.currentTarget;
     const err = $("#form-error");
     const name = f.name.value.trim(), email = f.email.value.trim(), msg = f.message.value.trim(), type = f.type.value;
@@ -622,9 +628,37 @@ function renderContact() {
       return;
     }
     err.hidden = true;
-    const subject = `${t("form.subject")}${type ? " — " + type : ""} ${t("form.from")} ${name}`;
-    const body = `${msg}\n\n—\n${t("form.name")}: ${name}\n${t("form.email")}: ${email}${type ? `\n${t("rf.service")}: ${type}` : ""}`;
-    window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const ok = $("#form-success");
+    ok.hidden = true;
+    const fail = (key) => { err.textContent = t(key); err.hidden = false; };
+    if (Date.now() - startedAt < 3000) return fail("rf.errFast");
+    if (/(https?:\/\/|www\.)/i.test(name)) return fail("rf.errLinks");
+
+    const btn = f.querySelector('button[type="submit"]');
+    const label = btn.querySelector(".btn-label");
+    sending = true;
+    btn.disabled = true;
+    btn.setAttribute("aria-busy", "true");
+    label.textContent = t("form.sending");
+    try {
+      await sendContact({ name, email, service: type, body: msg, lang: lang(), hp: f.website.value, form_ms: Date.now() - startedAt });
+      f.reset();
+      ok.hidden = false;
+      ok.focus();
+    } catch (ex) {
+      // keep everything the visitor typed so they can retry
+      const m = `${ex?.body?.message || ""} ${ex?.body?.code || ""}`;
+      if (/rate_limited|busy/.test(m)) fail("rf.errRate");
+      else if (/duplicate/.test(m)) fail("form.errDuplicate");
+      else if (/too_fast/.test(m)) fail("rf.errFast");
+      else if (/links_not_allowed/.test(m)) fail("rf.errLinks");
+      else fail("form.errSend");
+    } finally {
+      sending = false;
+      btn.disabled = false;
+      btn.removeAttribute("aria-busy");
+      label.textContent = t("form.submit");
+    }
   });
 }
 
