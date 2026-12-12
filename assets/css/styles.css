@@ -2117,3 +2117,102 @@ html[lang="ar"] h2, html[lang="ar"] h3, html[lang="ar"] .faq-q button { font-fam
     100% { translate: 0 -10px; scale: 0.99; }
   }
 }
+
+/* ==========================================================================
+   v12 — performance: blur only where it matters, more (cheaper) scroll motion
+   ========================================================================== */
+/* Live backdrop blur is re-computed on every scroll frame for every panel on screen
+   (the coloured light behind is fixed). Panels and small pills now use a frosted fill
+   that looks the same on this light background; real blur stays on the header,
+   menus and buttons only. */
+:root { --lg-fill: linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.62) 55%, rgba(255, 255, 255, 0.74)); }
+.glass, .eyebrow, .avail, .chip-list li, .work-tablist, .cat-tabs, .faq-icon, .play-btn,
+.process-node, .portrait-tile, .trust-row, .portrait-cut .portrait-disc {
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.eyebrow, .avail, .chip-list li, .work-tablist, .cat-tabs, .faq-icon, .play-btn, .portrait-tile {
+  background-color: rgba(255, 255, 255, 0.55);
+}
+.trust-row { background: linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.58)); }
+.header-inner, .mobile-menu, .btn-glass, .t-arrow, .lang-switch, .menu-toggle {
+  -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%);
+}
+/* The background lights are already soft gradients; a 70px filter blur on top cost a full-screen repaint */
+.orb { filter: none; }
+
+/* Scroll-driven motion, stronger and wider. Compositor-only (translate, scale, opacity),
+   runs off the main thread, both scroll directions. Full level for most visitors;
+   a softer version (small rise and fade, no scale) when the system asks for reduced motion. */
+@supports (animation-timeline: view()) {
+  .motion-full :is(.section-head, .service-card, .t-carousel, .design-card, .process-card,
+    .timeline-card, .faq-item, .about-card, .stat-card, .video-card, .humai, .contact, .panel,
+    .about-body, .trust-row, .chip-list, .work-tablist, .cat-tabs) {
+    animation: sd-flow2 linear both; animation-timeline: view(); animation-range: entry 0% exit 100%;
+  }
+  .motion-full .video-thumb { animation: sd-zoom linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+  .motion-full .section-head h2 { animation: sd-title linear both; animation-timeline: view(); animation-range: entry 10% cover 45%; }
+  .motion-gentle :is(.section-head, .service-card, .t-carousel, .design-card, .process-card,
+    .timeline-card, .faq-item, .about-card, .stat-card, .video-card, .humai, .contact, .panel, .about-body) {
+    animation: sd-soft linear both; animation-timeline: view(); animation-range: entry 0% cover 35%;
+  }
+}
+@keyframes sd-flow2 {
+  0%   { translate: 0 56px; scale: 0.94; rotate: var(--sd-r, 0deg); opacity: 0.15; }
+  24%  { translate: 0 0;    scale: 1;    rotate: 0deg; opacity: 1; }
+  80%  { translate: 0 0;    scale: 1;    rotate: 0deg; opacity: 1; }
+  100% { translate: 0 -36px; scale: 0.97; rotate: calc(var(--sd-r, 0deg) * -0.6); opacity: 0.3; }
+}
+@keyframes sd-zoom {
+  0%   { scale: 1.16; translate: 0 -4%; }
+  100% { scale: 1.02; translate: 0 4%; }
+}
+@keyframes sd-title {
+  from { translate: -36px 0; opacity: 0.2; }
+  to   { translate: 0 0;     opacity: 1; }
+}
+[dir="rtl"] .motion-full .section-head h2 { animation-name: sd-title-rtl; }
+@keyframes sd-title-rtl {
+  from { translate: 36px 0; opacity: 0.2; }
+  to   { translate: 0 0;    opacity: 1; }
+}
+@keyframes sd-soft {
+  from { translate: 0 22px; opacity: 0.4; }
+  to   { translate: 0 0;    opacity: 1; }
+}
+@media (max-width: 760px) {
+  @keyframes sd-flow2 {
+    0%   { translate: 0 30px; scale: 0.97; rotate: calc(var(--sd-r, 0deg) * 0.5); opacity: 0.2; }
+    26%, 84% { translate: 0 0; scale: 1; rotate: 0deg; opacity: 1; }
+    100% { translate: 0 -16px; scale: 0.985; rotate: 0deg; opacity: 0.4; }
+  }
+}
+
+/* Cards tilt in from alternating sides; texts and decorations drift and fade with the scroll */
+:is(.service-card, .design-card, .process-card, .timeline-card, .faq-item, .about-card, .stat-card, .video-card):nth-child(odd) { --sd-r: -2.5deg; }
+:is(.service-card, .design-card, .process-card, .timeline-card, .faq-item, .about-card, .stat-card, .video-card):nth-child(even) { --sd-r: 2.5deg; }
+@supports (animation-timeline: view()) {
+  .motion-full :is(.section-note, .about-text, .section-head p, .hero-lead, .t-quote, .t-stars, .tz-divider, .eyebrow) {
+    animation: sd-text linear both; animation-timeline: view(); animation-range: entry 0% exit 100%;
+  }
+  .motion-full :is(.service-icon, .about-card-icon, .process-node, .faq-icon) {
+    animation: sd-spin linear both; animation-timeline: view(); animation-range: entry 0% exit 100%;
+  }
+  .motion-full .chip-list li { animation: sd-pop linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+  .motion-gentle :is(.section-note, .about-text, .section-head p, .tz-divider) {
+    animation: sd-soft linear both; animation-timeline: view(); animation-range: entry 0% cover 35%;
+  }
+}
+@keyframes sd-text {
+  0%   { translate: 0 34px; opacity: 0; }
+  28%, 78% { translate: 0 0; opacity: 1; }
+  100% { translate: 0 -24px; opacity: 0.2; }
+}
+@keyframes sd-spin {
+  0%   { rotate: -24deg; scale: 0.7; opacity: 0; }
+  30%, 75% { rotate: 0deg; scale: 1; opacity: 1; }
+  100% { rotate: 18deg; scale: 0.9; opacity: 0.4; }
+}
+@keyframes sd-pop {
+  from { translate: 0 18px; scale: 0.8; rotate: -6deg; opacity: 0; }
+  to   { translate: 0 0; scale: 1; rotate: 0deg; opacity: 1; }
+}
