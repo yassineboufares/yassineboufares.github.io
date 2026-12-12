@@ -6,6 +6,7 @@ import { testimonials } from "../../data/testimonials.js";
 import { process, terms } from "../../data/process.js";
 import { projects } from "../../data/projects.js";
 import { categories } from "../../data/categories.js";
+import { faq } from "../../data/faq.js";
 import { icons } from "./icons.js";
 import { videoCard, initEmbeds } from "./embeds.js";
 import { ROOT, asset, esc, initScrollSpy, initCvButtons, onLangChange } from "./site.js";
@@ -517,6 +518,55 @@ function renderTestimonials() {
   renderReviews($("#reviews-root"), { testimonials, nav: $("#testimonials .t-nav") });
 }
 
+/* ── FAQ — glass accordion (before the footer) ─────────── */
+function renderFaq() {
+  const rich = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  const pad = (i) => String(i + 1).padStart(2, "0");
+  $("#faq").innerHTML = `
+  <div class="container">
+    <header class="section-head">
+      <p class="kicker"><span class="kicker-num">09</span>${t("faq.kicker")}</p>
+      <h2 data-split>${t("faq.title")}</h2>
+      <p class="faq-lead">${t("faq.lead")}</p>
+    </header>
+    <div class="faq-list">
+      ${faq.map((f, i) => `
+      <div class="faq-item glass reveal">
+        <h3 class="faq-q">
+          <button type="button" id="faq-q-${i}" aria-expanded="false" aria-controls="faq-a-${i}">
+            <span class="faq-num" dir="ltr">${pad(i)}</span>
+            <span class="faq-text">${esc(L(f.q))}</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </button>
+        </h3>
+        <div class="faq-a" id="faq-a-${i}" role="region" aria-labelledby="faq-q-${i}" hidden>
+          <div class="faq-a-inner">
+            ${L(f.a).map((b) => Array.isArray(b) ? `<ul role="list">${b.map((li) => `<li>${rich(li)}</li>`).join("")}</ul>` : `<p>${rich(b)}</p>`).join("")}
+          </div>
+        </div>
+      </div>`).join("")}
+    </div>
+  </div>`;
+
+  // Height animates through grid-template-rows (0fr → 1fr); `hidden` is removed first so it can transition.
+  $("#faq").querySelectorAll(".faq-q button").forEach((btn) => {
+    const item = btn.closest(".faq-item");
+    const panel = document.getElementById(btn.getAttribute("aria-controls"));
+    btn.addEventListener("click", () => {
+      const open = btn.getAttribute("aria-expanded") !== "true";
+      btn.setAttribute("aria-expanded", String(open));
+      if (open) {
+        panel.hidden = false;
+        requestAnimationFrame(() => requestAnimationFrame(() => item.classList.add("is-open")));
+      } else {
+        item.classList.remove("is-open");
+        const done = () => { if (btn.getAttribute("aria-expanded") === "false") panel.hidden = true; };
+        if (reduceMotion) done(); else panel.addEventListener("transitionend", done, { once: true });
+      }
+    });
+  });
+}
+
 /* ── 05 CONTACT ────────────────────────────────────────── */
 function renderContact() {
   $("#contact").innerHTML = `
@@ -606,7 +656,7 @@ function render({ instant = false } = {}) {
   if (instant) resetMotion();
   // Who I am → offer → work → future project → process → proof → contact; full CV last.
   renderHero(); renderAbout(); renderServices(); renderWork(); renderHumai(); renderProcess();
-  renderTestimonials(); renderContact(); renderExperience(); renderSkills();
+  renderTestimonials(); renderContact(); renderExperience(); renderSkills(); renderFaq();
   fitName();
   initDividers();
   heroIntro($("#hero"), { instant });
