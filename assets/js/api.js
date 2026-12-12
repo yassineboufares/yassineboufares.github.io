@@ -36,7 +36,7 @@ export function fetchApprovedReviews() {
 }
 /**
  * Public insert (RLS: visitors may insert, never update/delete). The database trigger validates it,
- * blocks spam and always stores it as "pending": it appears only after approval in /admin/.
+ * blocks spam/duplicates/floods and publishes it at once (status "approved").
  */
 export function submitReview({ name, service, rating, body, lang, hp, form_ms }) {
   return request(`/rest/v1/reviews`, {
@@ -44,6 +44,35 @@ export function submitReview({ name, service, rating, body, lang, hp, form_ms })
     headers: headers(null, { Prefer: "return=minimal" }),
     body: JSON.stringify({ name, service: service || null, rating, body, lang, hp: hp || null, form_ms }),
   });
+}
+
+/**
+ * Contact form: 1) saved in Supabase (contact_messages) — its trigger rate-limits and blocks spam/duplicates,
+ * and keeps a copy; 2) emailed to Yassine through Web3Forms. Resolves only when both succeed.
+ */
+export async function sendContact({ name, email, service, body, lang, hp, form_ms }) {
+  if (configured()) {
+    await request(`/rest/v1/contact_messages`, {
+      method: "POST",
+      headers: headers(null, { Prefer: "return=minimal" }),
+      body: JSON.stringify({ name, email, service: service || null, body, lang, hp: hp || null, form_ms }),
+    });
+  }
+  if (!config.web3formsKey) throw new ApiError(503, { message: "mail_not_configured" });
+  const res = await fetch("https://api.web3forms.com/submit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({
+      access_key: config.web3formsKey,
+      subject: `Portfolio enquiry${service ? " — " + service : ""} from ${name}`,
+      from_name: "yassineboufares.github.io",
+      name, email, replyto: email, "Project type": service || "—", message: body,
+      botcheck: false,
+    }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.success) throw new ApiError(res.status, { message: data.message || "mail_failed" });
+  return data;
 }
 
 /* ── Admin (authenticated) ────────────────────────────── */

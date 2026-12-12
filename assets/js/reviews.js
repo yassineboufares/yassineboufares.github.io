@@ -106,7 +106,7 @@ function ctaHTML({ closed = false, note = "", stats = null } = {}) {
   return `
   <div class="rev-cta glass reveal">
     ${note ? `<p class="rev-note" aria-live="polite">${note}</p>` : ""}
-    ${submitted ? `<p class="rev-success" role="status" tabindex="-1">${icons.alert} ${t("rf.successPending")}</p>` : ""}
+    ${submitted ? `<p class="rev-success" role="status" tabindex="-1">${icons.alert} ${t("rf.success")}</p>` : ""}
     <div class="rev-cta-head">
       <div>
         <h3>${t("rf.title")}</h3>
@@ -325,7 +325,9 @@ function openModal(root, opener) {
       await submitReview({ name, service, rating, body, lang: guessLang(body), hp: form.website.value, form_ms: Date.now() - startedAt });
       submitted = true;
       close();
-      cache ? paint(root) : renderReviews(root);
+      // reload from the database so the new review, the count and the average update without a page reload
+      try { await load(true); } catch {}
+      paint(root);
       root.querySelector(".rev-success")?.focus();
     } catch (ex) {
       btn.disabled = false;
