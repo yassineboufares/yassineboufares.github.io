@@ -1358,7 +1358,8 @@ html[lang="ar"] .pv-meta { text-transform: none; letter-spacing: 0; }
 .trust-row {
   --trust-gap: clamp(36px, 4.5vw, 64px);
   --trust-logo-max: 150px;
-  overflow: hidden;
+  overflow: hidden; overflow: clip visible; /* clip only sideways so tall logos are never cut */
+  padding-block: 4px;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
@@ -1371,7 +1372,7 @@ html[lang="ar"] .pv-meta { text-transform: none; letter-spacing: 0; }
   display: flex; align-items: center; justify-content: space-around; flex: none;
   min-width: 100vw; gap: var(--trust-gap); margin: 0; padding: 0 calc(var(--trust-gap) / 2); list-style: none;
 }
-.trust-group li { flex: none; height: 48px; display: flex; align-items: center; }
+.trust-group li { flex: none; min-height: 48px; display: flex; align-items: center; }
 .trust-group img {
   display: block; height: var(--h); width: auto; max-width: var(--trust-logo-max);
   object-fit: contain; opacity: 0.62; filter: grayscale(1); transition: opacity 0.3s ease, filter 0.3s ease;
@@ -1381,7 +1382,7 @@ html[lang="ar"] .pv-meta { text-transform: none; letter-spacing: 0; }
 @keyframes trust-ltr { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
 @media (max-width: 620px) {
   .trust-row { --trust-gap: 32px; --trust-logo-max: 104px; }
-  .trust-group li { height: 34px; }
+  .trust-group li { min-height: 34px; }
   .trust-group img { height: calc(var(--h) * 0.72); } /* 36–44px → 26–32px */
 }
 /* Reduced motion: keep the marquee (it is the point of the section) but slower; override the site-wide "play once" rule. */
