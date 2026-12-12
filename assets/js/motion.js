@@ -22,6 +22,8 @@ export const hasGsap = !!(gsap && ScrollTrigger) && override !== "off";
 export const gentle = hasGsap && reduceMotion;
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 const EASE = "expo.out";
+/** Soft spring for cards: settles with a barely visible overshoot (no bounce). */
+const SPRING = gentle ? EASE : "back.out(1.15)";
 const K = gentle ? 0.6 : 1;           // movement distance factor
 const T = gentle ? 0.85 : 1;          // duration factor
 
@@ -107,8 +109,8 @@ export function animateScope(scope = document, { instant = false } = {}) {
   // 3. Single entrances
   scope.querySelectorAll(".reveal:not(.is-in)").forEach((el) => {
     el.classList.add("is-in");
-    gsap.set(el, { opacity: 0, y: 56 * K, scale: gentle ? 1 : 0.985 });
-    prep.push([el, (i) => gsap.to(el, { opacity: 1, y: 0, scale: 1, duration: 1.2 * T, delay: i * 0.08, clearProps: "transform,opacity" })]);
+    gsap.set(el, { opacity: 0, y: 48 * K, scale: gentle ? 1 : 0.965 });
+    prep.push([el, (i) => gsap.to(el, { opacity: 1, y: 0, scale: 1, duration: 1.1 * T, delay: i * 0.09, ease: SPRING, clearProps: "transform,opacity" })]);
   });
 
   // 4. Groups: children enter one after another when the group comes into view
@@ -120,7 +122,7 @@ export function animateScope(scope = document, { instant = false } = {}) {
       ? { opacity: 0, x: (document.documentElement.dir === "rtl" ? -90 : 90) * K }
       : { opacity: 0, y: 60 * K, scale: gentle ? 1 : 0.96 };
     gsap.set(items, from);
-    prep.push([box, () => gsap.to(items, { opacity: 1, x: 0, y: 0, scale: 1, duration: 1.1 * T, stagger: 0.11, clearProps: "transform,opacity" })]);
+    prep.push([box, () => gsap.to(items, { opacity: 1, x: 0, y: 0, scale: 1, duration: 1.05 * T, stagger: 0.1, ease: SPRING, clearProps: "transform,opacity" })]);
   });
 
   // 5. Image masking — media wipes open, the picture settles from a slight zoom
@@ -165,6 +167,14 @@ export function animateScope(scope = document, { instant = false } = {}) {
 
   // 9. Skill bars
   scope.querySelectorAll(".skill-list").forEach((list) => prep.push([list, () => list.closest(".panel")?.classList.add("bars-in")]));
+
+  // 10. Sections settle into place: a light scale + opacity lift as each one scrolls in,
+  //     so moving between sections reads as one continuous surface (scroll-linked, full level only)
+  if (!gentle) scope.querySelectorAll(".section > .container:not([data-depth])").forEach((c) => {
+    c.dataset.depth = "1";
+    gsap.fromTo(c, { scale: 0.97, opacity: 0.6, transformOrigin: "50% 0%" }, { scale: 1, opacity: 1, ease: "none",
+      scrollTrigger: { trigger: c, start: "top 96%", end: "top 58%", scrub: 0.7 } });
+  });
 
   whenVisible(prep);
   initParallax(scope);
@@ -224,6 +234,8 @@ function initTimelines(scope) {
 /** Kill all scroll-driven animations (before a re-render). */
 export function resetMotion() {
   if (!hasGsap) return;
+  // static parallax layers (outside the re-rendered sections) need new triggers after a re-render
+  document.querySelectorAll("[data-parallax][data-anim]").forEach((el) => delete el.dataset.anim);
   entranceIO?.disconnect();
   entranceIO = null;
   ScrollTrigger.getAll().forEach((st) => st.kill());
