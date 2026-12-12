@@ -228,3 +228,19 @@ export function onLangChange(rerender) {
 
 renderChrome();
 onScroll();
+
+/* Liquid glass: the light on a glass surface follows the pointer (desktop, full motion only). */
+if (matchMedia("(hover: hover) and (pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  let raf = 0, target = null, ev = null;
+  document.addEventListener("pointermove", (e) => {
+    ev = e; target = e.target.closest?.(".glass, .btn-glass, .header-inner");
+    if (!target || raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      if (!target) return;
+      const r = target.getBoundingClientRect();
+      target.style.setProperty("--mx", `${((ev.clientX - r.left) / r.width) * 100}%`);
+      target.style.setProperty("--my", `${((ev.clientY - r.top) / r.height) * 100}%`);
+    });
+  }, { passive: true });
+}

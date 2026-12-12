@@ -54,24 +54,19 @@ function renderHero() {
         <a class="text-link hero-insta" href="${esc(insta.url)}" target="_blank" rel="noopener noreferrer">${icons.instagram} ${t("hero.insta")}${nt()}</a>
       </div>
       <div class="hero-visual">
-        <figure class="portrait">
+        <figure class="portrait portrait-cut">
+          <span class="portrait-aura" aria-hidden="true"></span>
+          <span class="portrait-disc" aria-hidden="true"></span>
           <span class="portrait-ring" aria-hidden="true">${glyph("ring", { size: 120, stroke: 0.5 })}</span>
-          <span class="portrait-corner pc-tl" aria-hidden="true"></span>
-          <span class="portrait-corner pc-br" aria-hidden="true"></span>
-          <div class="frame-wrap">
-            <div class="portrait-frame">
-              <div class="portrait-reveal">
-                <picture>
-                  <source type="image/webp" srcset="${asset("assets/img/portrait-640.webp")} 640w, ${asset("assets/img/portrait-1000.webp")} 1000w" sizes="(max-width: 620px) 340px, 460px">
-                  <img src="${asset(profile.portrait)}" alt="${esc(t("hero.portraitAlt"))}" width="1241" height="1268"
-                       style="object-position:${profile.portraitPosition}" fetchpriority="high" decoding="async">
-                </picture>
-                <div class="portrait-fallback" aria-hidden="true"><span>YB</span></div>
-              </div>
-              <span class="portrait-wipe" aria-hidden="true"></span>
-            </div>
+          <span class="portrait-tile pt-1" aria-hidden="true"><span class="tz-yaz">ⵣ</span></span>
+          <span class="portrait-tile pt-2" aria-hidden="true">${glyph("rhombus", { size: 30, stroke: 2 })}</span>
+          <div class="portrait-reveal">
+            <picture>
+              <source type="image/webp" srcset="${asset("assets/img/portrait-cut-640.webp")} 640w, ${asset("assets/img/portrait-cut-1000.webp")} 1000w" sizes="(max-width: 620px) 360px, 520px">
+              <img src="${asset("assets/img/portrait-cut-1000.webp")}" alt="${esc(t("hero.portraitAlt"))}" width="1000" height="1098" fetchpriority="high" decoding="async">
+            </picture>
+            <div class="portrait-fallback" aria-hidden="true"><span>YB</span></div>
           </div>
-          <span class="portrait-band" aria-hidden="true"></span>
           <figcaption class="portrait-cap">
             ${profile.availability.show ? `<span class="avail"><i aria-hidden="true"></i>${esc(L(profile.availability.text))}</span>` : ""}
           </figcaption>
