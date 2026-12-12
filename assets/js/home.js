@@ -249,6 +249,7 @@ function renderHumai() {
   <div class="container">
     <div class="humai reveal" aria-labelledby="humai-title">
       <div class="humai-grid-bg" aria-hidden="true"></div>
+      <img class="humai-logo" src="${asset("assets/img/humai-logo.webp")}" alt="HUMAI" width="360" height="357" loading="lazy" decoding="async">
       <div class="humai-top">
         <p class="kicker"><span class="kicker-num">04</span>${t("humai.kicker")}</p>
         <p class="status-pill status-soon"><i aria-hidden="true"></i>${t("humai.status")}</p>

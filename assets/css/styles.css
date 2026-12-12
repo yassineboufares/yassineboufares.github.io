@@ -2004,3 +2004,59 @@ html[lang="ar"] h2, html[lang="ar"] h3, html[lang="ar"] .faq-q button { font-fam
   .tool3d-desk { display: none; } /* fewer icons on phones */
 }
 @media (prefers-reduced-motion: reduce) { .tool3d img { animation: none; transform: rotate(-4deg); } }
+
+/* ==========================================================================
+   v10 — six tool icons in the side gutters only, HUMAI logo, TRUST badge,
+         Trusted By on phones
+   ========================================================================== */
+/* Tool icons: sized to the free space beside the content (the side gutter), centred in it.
+   They take no layout space (zero-height anchor) and are hidden where the gutter is too narrow. */
+.tool3d {
+  --side: calc((100vw - 1120px) / 2);              /* free space between content edge and screen edge */
+  --size: min(84px, calc(var(--side) - 36px));
+  width: var(--size); top: 120px;
+}
+.tool3d-end { right: calc(var(--gutter) - (var(--side) + var(--size)) / 2); left: auto; }
+.tool3d-start { left: calc(var(--gutter) - (var(--side) + var(--size)) / 2); right: auto; }
+[dir="rtl"] .tool3d-end { left: calc(var(--gutter) - (var(--side) + var(--size)) / 2); right: auto; }
+[dir="rtl"] .tool3d-start { right: calc(var(--gutter) - (var(--side) + var(--size)) / 2); left: auto; }
+@media (max-width: 1359px) {
+  .tool3d { top: 120px; }
+  .tool3d-end { right: calc(var(--gutter) - (var(--side) + var(--size)) / 2); }
+  .tool3d-start { left: calc(var(--gutter) - (var(--side) + var(--size)) / 2); right: auto; }
+  [dir="rtl"] .tool3d-end { left: calc(var(--gutter) - (var(--side) + var(--size)) / 2); right: auto; }
+  [dir="rtl"] .tool3d-start { right: calc(var(--gutter) - (var(--side) + var(--size)) / 2); left: auto; }
+}
+@media (max-width: 1299px) { .tool3d-anchor { display: none; } }   /* no free side space: never over content */
+
+/* TRUST badge leads the Trusted By section */
+.trust-head { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 2vw, 18px); margin-bottom: clamp(22px, 3vw, 32px); }
+.trust-head .eyebrow { margin-bottom: 0; }
+.trust-badge {
+  width: clamp(66px, 7vw, 96px); height: auto; flex: none;
+  filter: drop-shadow(0 14px 18px rgba(8, 60, 95, 0.25)) drop-shadow(0 3px 5px rgba(8, 60, 95, 0.12));
+  animation: toolFloat 8s ease-in-out infinite;
+}
+
+/* HUMAI logo */
+.humai > .humai-logo {
+  position: absolute; z-index: 1; top: clamp(118px, 10vw, 140px); right: clamp(28px, 5vw, 64px);
+  width: clamp(150px, 17vw, 210px); height: auto;
+  filter: drop-shadow(0 22px 28px rgba(8, 60, 95, 0.25)) drop-shadow(0 4px 8px rgba(8, 60, 95, 0.12));
+  animation: toolFloat 10s ease-in-out infinite;
+}
+[dir="rtl"] .humai > .humai-logo { right: auto; left: clamp(28px, 5vw, 64px); }
+@media (max-width: 1023px) {
+  .humai > .humai-logo { position: relative; top: auto; right: auto; left: auto; display: block; width: 128px; margin: 18px 0 4px; }
+  [dir="rtl"] .humai > .humai-logo { left: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .trust-badge, .humai > .humai-logo { animation: none; } }
+
+/* Trusted By on phones: the band runs edge to edge and logos fade out at the screen edges instead of being cut */
+@media (max-width: 760px) {
+  .trust-row {
+    margin-inline: 0; border-radius: 0; padding-block: 12px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  }
+}
