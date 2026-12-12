@@ -277,6 +277,9 @@ const DICT = {
   "rf.chars": { en: "{n} / 2000", fr: "{n} / 2000", ar: "{n} / 2000" },
 
   // skills / education / languages
+  "faq.kicker": { en: "FAQ", fr: "FAQ", ar: "الأسئلة الشائعة" },
+  "faq.title": { en: "Frequently Asked Questions", fr: "Questions fréquentes", ar: "الأسئلة الشائعة" },
+  "faq.lead": { en: "Everything you need to know before starting your next project.", fr: "Tout ce qu’il faut savoir avant de lancer votre prochain projet.", ar: "كل ما تحتاج معرفته قبل بدء مشروعك القادم." },
   "skills.kicker": { en: "Tools, education & languages", fr: "Outils, formation et langues", ar: "الأدوات والتعليم واللغات" },
   "skills.title": { en: "The toolkit", fr: "La boîte à outils", ar: "صندوق الأدوات" },
   "skills.software": { en: "Editing & design software", fr: "Logiciels de montage et de design", ar: "برامج المونتاج والتصميم" },
