@@ -15,6 +15,9 @@ export const LANGS = [
 const KEY = "yb-lang";
 
 function detect() {
+  // Language pages (/fr/, /ar/) set <html data-page-lang>: that language wins.
+  const page = document.documentElement.dataset.pageLang;
+  if (LANGS.some((l) => l.code === page)) return page;
   try { const s = localStorage.getItem(KEY); if (LANGS.some((l) => l.code === s)) return s; } catch {}
   const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
   return LANGS.some((l) => l.code === nav) ? nav : "en";
@@ -126,7 +129,7 @@ const DICT = {
   "hero.cvSoon": { en: "CV available soon", fr: "CV bientôt disponible", ar: "السيرة الذاتية قريبًا" },
   "hero.insta": { en: "View Instagram Portfolio", fr: "Voir le portfolio Instagram", ar: "شاهد أعمالي على إنستغرام" },
   "hero.showcased": { en: "Showcased examples", fr: "Exemples présentés", ar: "عمل معروض" },
-  "hero.portraitAlt": { en: "Portrait of Yassine Boufares", fr: "Portrait de Yassine Boufares", ar: "صورة ياسين بوفارس" },
+  "hero.portraitAlt": { en: "Yassine Boufares, video editor and motion designer in Agadir, Morocco", fr: "Yassine Boufares, monteur vidéo et motion designer à Agadir, Maroc", ar: "ياسين بوفارس، مونتير فيديو ومصمم موشن جرافيك في أكادير، المغرب" },
 
   // about
   "about.kicker": { en: "About me", fr: "À propos", ar: "من أنا" },
