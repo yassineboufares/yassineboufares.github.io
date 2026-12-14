@@ -2,7 +2,14 @@
  * PORTFOLIO PROJECTS — single source of truth for every video on the site.
  *
  * To add a project: copy one object, give it a unique id, set the category
- * ("reels" | "motion-graphics" | "youtube") and paste the original URL.
+ * ("reels" | "motion-graphics" | "youtube" | "ads") and paste the original URL.
+ *
+ * Videos hosted on this site (platform: "local") — used for Promotional & Advertising:
+ *   1. Export an MP4 (H.264 + AAC, under 25 MB; 720p is plenty) into assets/video/ads/
+ *   2. Add a poster image (WebP/JPG) into assets/thumbs/ads/
+ *   3. Copy one "ad-" line below and change id, title, video and thumbnail.
+ *   Optional fields: client, description, aspect ("1:1" | "16:9" | "9:16"; default "16:9").
+ *   A YouTube or Vimeo link also works in this category: use that platform and its url instead.
  * Embed URLs and thumbnails are derived automatically from the platform + URL,
  * but you can override them with `embedUrl` / `thumbnail`.
  *
@@ -46,4 +53,25 @@ export const projects = [
   { id: "yt-06", category: "youtube", title: { en: "YouTube Edit 06", fr: "Montage YouTube 06", ar: "مونتاج يوتيوب 06" }, platform: "youtube", url: "https://youtu.be/BFCKA8Jzw9s?si=5px10QOFRMwxIm5T", description: "" },
   { id: "yt-07", category: "youtube", title: { en: "YouTube Edit 07", fr: "Montage YouTube 07", ar: "مونتاج يوتيوب 07" }, platform: "youtube", url: "https://youtu.be/ZJuqELJCjjA?si=8BRoxwpdlLd7bnNG", description: "" },
   { id: "yt-08", category: "youtube", title: { en: "YouTube Edit 08", fr: "Montage YouTube 08", ar: "مونتاج يوتيوب 08" }, platform: "youtube", url: "https://youtu.be/WPVd8qNdH2s?si=Okh1dcWKjyBxhe69", description: "" },
+
+  // ── D. Promotional & Advertising Videos — hosted on this site ─────
+  // Titles are neutral until real project names are supplied; the source file is noted on each line.
+  { id: "ad-01", category: "ads", title: { en: "Ad 01", fr: "Publicité 01", ar: "إعلان 01" }, platform: "local", aspect: "1:1",
+    url: "assets/video/ads/ad-01.mp4", thumbnail: "assets/thumbs/ads/ad-01.webp", client: "", description: "" }, // source: basami 01 ad.mp4
+  { id: "ad-02", category: "ads", title: { en: "Ad 02", fr: "Publicité 02", ar: "إعلان 02" }, platform: "local", aspect: "1:1",
+    url: "assets/video/ads/ad-02.mp4", thumbnail: "assets/thumbs/ads/ad-02.webp", client: "", description: "" }, // source: dimark ads fb (1).mp4
+  { id: "ad-03", category: "ads", title: { en: "Ad 03", fr: "Publicité 03", ar: "إعلان 03" }, platform: "local", aspect: "1:1",
+    url: "assets/video/ads/ad-03.mp4", thumbnail: "assets/thumbs/ads/ad-03.webp", client: "", description: "" }, // source: ecole preve (1).mp4
+  { id: "ad-04", category: "ads", title: { en: "Ad 04", fr: "Publicité 04", ar: "إعلان 04" }, platform: "local", aspect: "1:1",
+    url: "assets/video/ads/ad-04.mp4", thumbnail: "assets/thumbs/ads/ad-04.webp", client: "", description: "" }, // source: hila9a.mp4
+  { id: "ad-05", category: "ads", title: { en: "Ad 05", fr: "Publicité 05", ar: "إعلان 05" }, platform: "local", aspect: "1:1",
+    url: "assets/video/ads/ad-05.mp4", thumbnail: "assets/thumbs/ads/ad-05.webp", client: "", description: "" }, // source: mrakech 02.mp4
+  { id: "ad-06", category: "ads", title: { en: "Ad 06", fr: "Publicité 06", ar: "إعلان 06" }, platform: "local", aspect: "1:1",
+    url: "assets/video/ads/ad-06.mp4", thumbnail: "assets/thumbs/ads/ad-06.webp", client: "", description: "" }, // source: ofppt academy (1).mp4
+  { id: "ad-07", category: "ads", title: { en: "Ad 07", fr: "Publicité 07", ar: "إعلان 07" }, platform: "local", aspect: "1:1",
+    url: "assets/video/ads/ad-07.mp4", thumbnail: "assets/thumbs/ads/ad-07.webp", client: "", description: "" }, // source: otat lhaj ecol (1).mp4
+  { id: "ad-08", category: "ads", title: { en: "Ad 08", fr: "Publicité 08", ar: "إعلان 08" }, platform: "local", aspect: "1:1",
+    url: "assets/video/ads/ad-08.mp4", thumbnail: "assets/thumbs/ads/ad-08.webp", client: "", description: "" }, // source: re-edit sala el jadida (1).mp4
+  { id: "ad-09", category: "ads", title: { en: "Ad 09", fr: "Publicité 09", ar: "إعلان 09" }, platform: "local", aspect: "1:1",
+    url: "assets/video/ads/ad-09.mp4", thumbnail: "assets/thumbs/ads/ad-09.webp", client: "", description: "" }, // source: speak up ad final (1).mp4
 ];

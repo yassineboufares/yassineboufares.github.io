@@ -14,7 +14,7 @@ export const services = [
   { icon: "shapes", proof: "motion-graphics",
     title: { en: "2D Motion Graphics", fr: "Motion design 2D", ar: "موشن جرافيك ثنائي الأبعاد" },
     text: { en: "Animated explainers and graphics that make complex messages simple to follow.", fr: "Des vidéos explicatives et des animations qui simplifient les messages complexes.", ar: "فيديوهات توضيحية ورسوم متحركة تبسّط الرسائل المعقدة." } },
-  { icon: "megaphone", proof: "",
+  { icon: "megaphone", proof: "ads",
     title: { en: "Promotional & Advertising Videos", fr: "Vidéos promotionnelles & publicitaires", ar: "فيديوهات ترويجية وإعلانية" },
     text: { en: "Videos that present products, services and campaigns with clarity and impact.", fr: "Des vidéos qui présentent produits, services et campagnes avec clarté et impact.", ar: "فيديوهات تقدّم المنتجات والخدمات والحملات بوضوح وتأثير." } },
   { icon: "book", proof: "featured",
