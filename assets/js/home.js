@@ -8,14 +8,14 @@ import { projects } from "../../data/projects.js";
 import { categories } from "../../data/categories.js";
 import { faq } from "../../data/faq.js";
 import { icons } from "./icons.js";
-import { videoCard, initEmbeds } from "./embeds.js";
+import { videoCard, initEmbeds, coverUrl, liveReelCover, isLiveReel } from "./embeds.js";
 import { ROOT, asset, esc, initScrollSpy, initCvButtons, onLangChange } from "./site.js";
 import { glyph, initDividers } from "./amazigh.js";
 import { animateScope, heroIntro, resetMotion, swapIn, hasGsap, reduceMotion } from "./motion.js";
 import { t, L, lang } from "./i18n.js";
 import { renderReviews } from "./reviews.js";
 import { sendContact } from "./api.js";
-import { openProject, initProjectRoute } from "./gallery.js";
+import { initProjectRoute } from "./gallery.js";
 
 const $ = (sel) => document.querySelector(sel);
 const insta = profile.social.find((s) => s.id === "instagram");
@@ -271,17 +271,9 @@ function renderHumai() {
   </div>`;
 }
 
-/* ── 03 PORTFOLIO — featured project + three disciplines ─ */
-const TABS = [
-  { id: "reels", key: "work.tabReels", num: "01" },
-  { id: "motion", key: "work.tabMotion", num: "02" },
-  { id: "youtube", key: "work.tabYoutube", num: "03" },
-  { id: "design", key: "work.tabDesign", num: "04" },
-];
-let activeTab = "reels";
+/* ── 03 PORTFOLIO — category cards (each opens its own page) + featured project ─ */
 const featured = projects.find((p) => p.featured);
-const byCat = (slug) => projects.filter((p) => p.category === slug);
-const catTitle = (slug) => L(categories.find((c) => c.slug === slug)?.title || "");
+const countFor = (slug) => (slug === "graphic-design" ? design.reduce((n, d) => n + d.images.length, 0) : projects.filter((p) => p.category === slug).length);
 
 function featuredHTML() {
   return `
@@ -307,59 +299,60 @@ function featuredHTML() {
   </div>`;
 }
 
-const groupHead = (slug, n) => `
-  <div class="work-group-head">
-    <h3>${esc(catTitle(slug))}</h3>
-    <a class="text-link" href="${ROOT}portfolio/${slug}/">${t("work.viewAll", { n })} ${icons.arrow}</a>
-  </div>`;
-
-function panelHTML(id) {
-  if (id === "reels") {
-    const reels = byCat("reels");
-    return `
-      <p class="work-panel-intro">${t("work.introReels")}</p>
-      <div class="work-group">${groupHead("reels", reels.length)}
-        <div class="video-grid video-grid-vertical work-grid-vertical" data-grid="reels">${reels.slice(0, 4).map((p, n) => videoCard(p, n)).join("")}</div>
-      </div>`;
-  }
-  if (id === "youtube") {
-    const yt = byCat("youtube");
-    return `
-      <p class="work-panel-intro">${t("work.introYoutube")}</p>
-      <div class="work-group">${groupHead("youtube", yt.length)}
-        <div class="video-grid work-grid-landscape" data-grid="youtube">${yt.slice(0, 4).map((p, n) => videoCard(p, n)).join("")}</div>
-      </div>`;
-  }
-  if (id === "motion") {
-    const mg = byCat("motion-graphics").filter((p) => !p.featured);
-    return `
-      <p class="work-panel-intro">${t("work.introMotion")} <a class="inline-link" href="#featured">${t("work.seeFeatured")}</a></p>
-      <div class="work-group">${groupHead("motion-graphics", mg.length + 1)}
-        <div class="video-grid work-grid-landscape" data-grid="motion-graphics">${mg.map((p, n) => videoCard(p, n)).join("")}</div>
-      </div>`;
-  }
+/** One image-first category card. The whole card is clickable (stretched title link). */
+function catCard(c) {
+  const href = `${ROOT}portfolio/${c.slug}/`;
+  const n = countFor(c.slug);
+  const img = typeof c.cover === "string"
+    ? `<img class="pcat-img" src="${asset(c.cover)}" alt="" loading="lazy" decoding="async">`
+    : Array.isArray(c.cover)
+      ? `<span class="pcat-collage">${c.cover.map((src) => `<img src="${asset(src)}" alt="" loading="lazy" decoding="async">`).join("")}</span>`
+      : "";
   return `
-    <p class="work-panel-intro">${t("work.introDesign")}</p>
-    <ul class="design-grid" role="list">
-      ${design.map((d) => `
-      <li>
-        <button class="design-card glass" type="button" data-project="${esc(d.id)}" aria-haspopup="dialog">
-          <span class="design-cover">
-            <img src="${asset(d.cover)}" alt="" loading="lazy" decoding="async" width="1400" height="600">
-            <span class="design-strip" aria-hidden="true">${d.images.slice(0, 4).map((src) => `<img src="${asset(src)}" alt="" loading="lazy" decoding="async">`).join("")}</span>
-          </span>
-          <span class="design-body">
-            <span class="design-meta">${esc(L(d.category))} · ${esc(d.year)}</span>
-            <span class="design-title">${esc(d.project)}</span>
-            <span class="design-count">${t("work.designCount", { n: d.images.length })}</span>
-            <span class="design-cta">${t("work.openProject")} ${icons.arrow}</span>
-          </span>
-        </button>
-      </li>`).join("")}
-    </ul>`;
+  <li class="pcat-item">
+    <article class="pcat-card ${c.format === "vertical" ? "is-reels" : ""}" data-cat="${c.slug}">
+      <div class="pcat-cover ${img ? "has-img" : ""}" aria-hidden="true">${img}<span class="pcat-num">${c.number}</span></div>
+      <div class="pcat-body">
+        <h3 class="pcat-title"><a class="pcat-link" href="${href}">${esc(L(c.title))}</a></h3>
+        <p class="pcat-sub">${esc(L(c.summary))}</p>
+        <p class="pcat-meta"><span>${n ? (c.slug === "graphic-design" ? t("work.designCount", { n }) : t("work.examples", { n })) : t("work.soon")}</span><span class="pcat-arrow" aria-hidden="true">${icons.arrow}</span></p>
+      </div>
+    </article>
+  </li>`;
+}
+
+/** Covers that come from a project: YouTube/Vimeo thumbnails, or a reel's live Instagram cover. */
+function mountCovers() {
+  categories.forEach((c) => {
+    if (!c.cover?.project) return;
+    const project = projects.find((p) => p.id === c.cover.project);
+    const box = document.querySelector(`.pcat-card[data-cat="${c.slug}"] .pcat-cover`);
+    if (!project || !box) return;
+    if (isLiveReel(project)) {
+      const media = document.createElement("div");
+      media.className = "video-media is-live pcat-live";
+      box.prepend(media);
+      // Instagram's player is laid out for ~326px; render it at that width and scale it to the frame
+      const fit = () => media.style.setProperty("--s", String(media.clientWidth / 326));
+      fit();
+      if ("ResizeObserver" in window) new ResizeObserver(fit).observe(media);
+      liveReelCover(media, project);
+      return;
+    }
+    coverUrl(project).then((url) => {
+      if (!url || !box.isConnected) return;
+      const img = new Image();
+      img.className = "pcat-img"; img.alt = ""; img.decoding = "async"; img.referrerPolicy = "no-referrer";
+      img.onload = () => { if (img.naturalWidth <= 120 && project.platform === "youtube") { img.src = img.src.replace("maxresdefault", "hqdefault"); return; } box.classList.add("has-img"); };
+      img.onerror = () => { if (img.src.includes("maxresdefault")) img.src = img.src.replace("maxresdefault", "hqdefault"); };
+      img.src = url;
+      box.prepend(img);
+    });
+  });
 }
 
 function renderWork() {
+  const total = projects.length + design.reduce((a, d) => a + d.images.length, 0);
   $("#work").innerHTML = `
   <div class="container">
     <header class="section-head section-head-row" data-anchor="selected">
@@ -367,73 +360,15 @@ function renderWork() {
         <p class="kicker"><span class="kicker-num">03</span>${t("work.kicker")}</p>
         <h2 data-split>${t("work.title")}</h2>
       </div>
-      <p class="section-note">${t("work.note", { n: projects.length + design.reduce((a, d) => a + d.images.length, 0) })}</p>
+      <p class="section-note">${t("work.note", { n: total })}</p>
     </header>
-    <div class="work-tabs reveal">
-      <div class="work-tablist glass" role="tablist" aria-label="${t("work.tabsLabel")}">
-        ${TABS.map((x) => `
-          <button class="work-tab" type="button" role="tab" id="tab-${x.id}" aria-controls="panel-${x.id}" aria-selected="${x.id === activeTab}" tabindex="${x.id === activeTab ? 0 : -1}" data-tab="${x.id}">
-            <span class="work-tab-num" aria-hidden="true">${x.num}</span>${t(x.key)}
-          </button>`).join("")}
-        <span class="work-tab-ink" aria-hidden="true"></span>
-      </div>
-    </div>
-    ${TABS.map((x) => `<div class="work-panel" role="tabpanel" id="panel-${x.id}" aria-labelledby="tab-${x.id}" tabindex="0" ${x.id === activeTab ? "" : "hidden"}></div>`).join("")}
+    <ul class="pcat-grid" role="list" aria-label="${t("work.tabsLabel")}" data-stagger>
+      ${categories.map(catCard).join("")}
+    </ul>
     ${featuredHTML()}
   </div>`;
-
   initEmbeds($("#featured-player"), [featured]);
-  showTab(activeTab, { first: true });
-
-  const list = $(".work-tablist");
-  list.addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab, { focus: false }); });
-  list.addEventListener("keydown", (e) => {
-    const ids = TABS.map((x) => x.id);
-    let i = ids.indexOf(activeTab);
-    const rtl = document.documentElement.dir === "rtl";
-    if (e.key === (rtl ? "ArrowLeft" : "ArrowRight")) i = (i + 1) % ids.length;
-    else if (e.key === (rtl ? "ArrowRight" : "ArrowLeft")) i = (i - 1 + ids.length) % ids.length;
-    else if (e.key === "Home") i = 0;
-    else if (e.key === "End") i = ids.length - 1;
-    else return;
-    e.preventDefault();
-    showTab(ids[i], { focus: true });
-  });
-}
-window.addEventListener("resize", () => placeInk(), { passive: true });
-
-/** Switch category: fill the panel on first view, move the ink, animate the cards in. */
-function showTab(id, { focus = false, first = false } = {}) {
-  activeTab = id;
-  document.querySelectorAll(".work-tab").forEach((b) => {
-    const on = b.dataset.tab === id;
-    b.setAttribute("aria-selected", String(on));
-    b.tabIndex = on ? 0 : -1;
-    if (on && focus) b.focus();
-  });
-  document.querySelectorAll(".work-panel").forEach((p) => {
-    const on = p.id === `panel-${id}`;
-    if (on && !p.dataset.filled) {
-      p.innerHTML = panelHTML(id);
-      p.dataset.filled = "1";
-      p.querySelectorAll("[data-grid]").forEach((g) => initEmbeds(g, byCat(g.dataset.grid).filter((x) => g.dataset.grid !== "motion-graphics" || !x.featured)));
-      p.querySelectorAll("[data-project]").forEach((b) => b.addEventListener("click", () => openProject(b.dataset.project, b)));
-    }
-    p.hidden = !on;
-    if (on && !first) swapIn(p.querySelectorAll(".work-panel-intro, .work-group-head, .video-card, .design-card"));
-  });
-  placeInk();
-}
-
-function placeInk() {
-  const ink = $(".work-tab-ink"), on = $(".work-tab[aria-selected='true']");
-  if (!ink || !on) return;
-  const list = ink.parentElement.getBoundingClientRect(), r = on.getBoundingClientRect();
-  ink.style.width = `${r.width}px`;
-  ink.style.height = `${r.height}px`;
-  ink.style.top = "0"; ink.style.bottom = "auto";
-  // follows the tab in both directions, so it also works when tabs wrap onto two rows (phones)
-  ink.style.transform = `translate(${r.left - list.left - ink.parentElement.clientLeft}px, ${r.top - list.top - ink.parentElement.clientTop}px)`;
+  mountCovers();
 }
 
 /* ── 03 CREATIVE PROCESS — seven steps + project terms ─── */
@@ -679,7 +614,7 @@ function fitName() {
 }
 let fitTimer;
 window.addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitName, 120); });
-document.fonts?.ready.then(() => { fitName(); placeInk(); });
+document.fonts?.ready.then(() => fitName());
 
 /* ── Render ────────────────────────────────────────────── */
 function render({ instant = false } = {}) {

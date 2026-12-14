@@ -7,6 +7,9 @@ import { icons } from "./icons.js";
 import { t, L } from "./i18n.js";
 
 const PLATFORM_LABEL = { youtube: "YouTube", vimeo: "Vimeo", instagram: "Instagram" };
+/** Site-relative paths (videos/posters hosted on this site) resolved from any page depth. */
+const local = (path = "") => (/^(https?:|data:|\/)/.test(path) ? path : (document.body.dataset.root || "") + path);
+export const isLocal = (p) => p.platform === "local";
 
 export function youtubeId(url) {
   const m = url.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/);
@@ -37,8 +40,11 @@ export function resolve(project) {
   } else if (platform === "instagram") {
     const code = instagramCode(src);
     embed ||= `https://www.instagram.com/reel/${code}/embed/`;
+  } else if (platform === "local") {
+    embed = local(project.url);
+    thumb = thumb ? local(thumb) : "";
   }
-  return { embed, thumb, label: PLATFORM_LABEL[platform] || platform };
+  return { embed, thumb, label: platform === "local" ? t("video.local") : PLATFORM_LABEL[platform] || platform };
 }
 
 const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -50,7 +56,9 @@ export const isLiveReel = (p) => p.platform === "instagram" && !p.thumbnail;
 export function videoCard(project, index, { large = false } = {}) {
   const { thumb, label } = resolve(project);
   const title = L(project.title), desc = L(project.description);
-  const vertical = project.platform === "instagram";
+  const vertical = project.platform === "instagram" || project.aspect === "9:16";
+  const square = project.aspect === "1:1";
+  const client = L(project.client);
   const live = isLiveReel(project);
   const num = String(index + 1).padStart(2, "0");
   const media = live
@@ -70,17 +78,18 @@ export function videoCard(project, index, { large = false } = {}) {
         </button>
       </div>`;
   return `
-  <article class="video-card glass reveal ${vertical ? "is-vertical" : ""} ${large ? "is-large" : ""}" data-id="${esc(project.id)}">
+  <article class="video-card glass reveal ${vertical ? "is-vertical" : ""} ${square ? "is-square" : ""} ${large ? "is-large" : ""}" data-id="${esc(project.id)}">
     ${media}
     <div class="video-meta">
       <div>
-        <p class="video-kicker"><span class="vk-num">${num}</span> ${label}${vertical ? " · " + t("video.reel") : ""}</p>
+        <p class="video-kicker"><span class="vk-num">${num}</span> ${label}${vertical && !isLocal(project) ? " · " + t("video.reel") : ""}</p>
         <h3 class="video-title">${esc(title)}</h3>
+        ${client ? `<p class="video-client">${esc(client)}</p>` : ""}
         ${desc ? `<p class="video-desc">${esc(desc)}</p>` : ""}
       </div>
-      <a class="text-link" href="${esc(project.url)}" target="_blank" rel="noopener noreferrer">
+      ${isLocal(project) ? "" : `<a class="text-link" href="${esc(project.url)}" target="_blank" rel="noopener noreferrer">
         ${t(vertical ? "video.viewOn" : "video.watchOn", { platform: label })} ${icons.external}<span class="sr-only">${t("newtab")}</span>
-      </a>
+      </a>`}
     </div>
   </article>`;
 }
@@ -124,7 +133,7 @@ const liveObserver = "IntersectionObserver" in window
     }), { rootMargin: "400px 0px" })
   : null;
 
-function lazyLiveReel(media, project) {
+function lazyLiveReel(media, project, { decorative = false } = {}) {
   const { embed, label } = resolve(project);
   media._mount = () => {
     const frame = document.createElement("iframe");
@@ -135,6 +144,7 @@ function lazyLiveReel(media, project) {
     frame.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; clipboard-write");
     frame.setAttribute("allowfullscreen", "");
     frame.className = "live-frame";
+    if (decorative) { frame.tabIndex = -1; frame.setAttribute("aria-hidden", "true"); }
     const timeout = setTimeout(() => !media.classList.contains("is-ready") && fail(media, project), 20000);
     frame.addEventListener("load", () => {
       clearTimeout(timeout);
@@ -195,7 +205,20 @@ function lazyVimeoThumb(media, project) {
   vimeoThumbObserver ? vimeoThumbObserver.observe(media) : media._loadThumb();
 }
 
+/** Play a video hosted on the site in the browser's own player; only one plays at a time. */
+function loadLocal(media, project) {
+  const { embed, thumb } = resolve(project);
+  media.classList.add("is-playing");
+  media.innerHTML = `<video class="local-video" src="${esc(embed)}" ${thumb ? `poster="${esc(thumb)}"` : ""} controls playsinline preload="metadata" aria-label="${esc(L(project.title))}"></video>`;
+  const video = media.querySelector("video");
+  video.addEventListener("play", () => document.querySelectorAll("video.local-video").forEach((v) => v !== video && v.pause()));
+  video.addEventListener("error", () => fail(media, project));
+  video.play().catch(() => { /* autoplay blocked: the controls stay visible */ });
+  video.focus({ preventScroll: true });
+}
+
 function load(media, project) {
+  if (isLocal(project)) return loadLocal(media, project);
   const { embed, label } = resolve(project);
   media.classList.add("is-playing", "is-loading");
   media.innerHTML = `
@@ -222,7 +245,31 @@ function fail(media, project) {
   media.innerHTML = `
     <div class="embed-state embed-error" role="alert">
       ${icons.alert}
-      <p>${t("video.error", { platform: label })}</p>
-      <a class="btn btn-ghost btn-sm" href="${esc(project.url)}" target="_blank" rel="noopener noreferrer">${t("video.openOn", { platform: label })} ${icons.external}</a>
+      <p>${isLocal(project) ? t("video.errorLocal") : t("video.error", { platform: label })}</p>
+      ${isLocal(project) ? "" : `<a class="btn btn-ghost btn-sm" href="${esc(project.url)}" target="_blank" rel="noopener noreferrer">${t("video.openOn", { platform: label })} ${icons.external}</a>`}
     </div>`;
 }
+
+/**
+ * Cover image URL for a project (used by the Portfolio category cards).
+ * YouTube → its HD thumbnail, Vimeo → its oEmbed thumbnail, local → its poster.
+ * Resolves to "" when none is available (the card then keeps its designed backdrop).
+ */
+export async function coverUrl(project) {
+  if (!project) return "";
+  if (project.thumbnail) return local(project.thumbnail);
+  const src = project.cleanUrl || project.url;
+  if (project.platform === "youtube") return `https://i.ytimg.com/vi/${youtubeId(src)}/maxresdefault.jpg`;
+  if (project.platform === "vimeo") {
+    try {
+      const res = await fetch(`https://vimeo.com/api/oembed.json?width=1280&url=${encodeURIComponent(src.split("?")[0])}`);
+      if (!res.ok) return "";
+      const data = await res.json();
+      return (data.thumbnail_url || "").replace(/_\d+x\d+/, "_1280x720");
+    } catch { return ""; }
+  }
+  return "";
+}
+
+/** Mount the live Instagram cover of a reel into `media` when it nears the viewport. */
+export function liveReelCover(media, project) { lazyLiveReel(media, project, { decorative: true }); }

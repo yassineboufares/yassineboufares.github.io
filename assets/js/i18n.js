@@ -164,7 +164,7 @@ const DICT = {
   // work
   "work.kicker": { en: "Portfolio", fr: "Portfolio", ar: "معرض الأعمال" },
   "work.title": { en: "Selected work", fr: "Projets choisis", ar: "أعمال مختارة" },
-  "work.note": { en: "{n} pieces in four categories — reels, 2D animation, YouTube editing and graphic design — all viewable here on the site.", fr: "{n} réalisations en quatre catégories — reels, animation 2D, montage YouTube et design graphique — à voir ici, sur le site.", ar: "{n} عملًا في أربعة أقسام — الريلز، والرسوم المتحركة 2D، ومونتاج يوتيوب، والتصميم الجرافيكي — يمكن مشاهدتها هنا على الموقع." },
+  "work.note": { en: "{n} pieces in five categories. Pick one to open its page.", fr: "{n} réalisations en cinq catégories. Choisissez-en une pour ouvrir sa page.", ar: "{n} عملًا في خمسة أقسام. اختر قسمًا لفتح صفحته." },
   "work.tabsLabel": { en: "Portfolio categories", fr: "Catégories du portfolio", ar: "أقسام معرض الأعمال" },
   "work.tabReels": { en: "Reels", fr: "Reels", ar: "الريلز" },
   "work.tabMotion": { en: "2D Animation", fr: "Animation 2D", ar: "الرسوم المتحركة 2D" },
@@ -189,6 +189,7 @@ const DICT = {
   "pv.imageAlt": { en: "{project} — design {n} of {total}", fr: "{project} — design {n} sur {total}", ar: "{project} — التصميم {n} من {total}" },
   "work.examples": { en: "{n} examples", fr: "{n} exemples", ar: "{n} أعمال" },
   "work.open": { en: "Open category", fr: "Ouvrir la catégorie", ar: "افتح القسم" },
+  "work.soon": { en: "Projects coming soon", fr: "Projets bientôt en ligne", ar: "الأعمال قريبًا" },
 
   // featured
   "feat.kicker": { en: "Featured project", fr: "Projet phare", ar: "مشروع مميز" },
@@ -212,6 +213,8 @@ const DICT = {
   "video.error": { en: "The {platform} player couldn’t load here.", fr: "Le lecteur {platform} n’a pas pu se charger ici.", ar: "تعذّر تحميل مشغّل {platform} هنا." },
   "video.openOn": { en: "Open on {platform}", fr: "Ouvrir sur {platform}", ar: "افتح على {platform}" },
   "video.preview": { en: "Preview", fr: "Aperçu", ar: "معاينة" },
+  "video.local": { en: "Video", fr: "Vidéo", ar: "فيديو" },
+  "video.errorLocal": { en: "This video couldn’t play here. Please try again later.", fr: "Cette vidéo n’a pas pu être lue ici. Réessayez plus tard.", ar: "تعذّر تشغيل هذا الفيديو هنا. حاول مرة أخرى لاحقًا." },
 
   // category page
   "cat.category": { en: "Category {n}", fr: "Catégorie {n}", ar: "القسم {n}" },
@@ -224,6 +227,10 @@ const DICT = {
   "cat.nextTitle": { en: "Let’s talk about your video.", fr: "Parlons de votre vidéo.", ar: "لنتحدث عن الفيديو الخاص بك." },
   "cat.next": { en: "Next: {title}", fr: "Suivant : {title}", ar: "التالي: {title}" },
   "cat.examplesLabel": { en: "{title} examples", fr: "Exemples — {title}", ar: "أعمال {title}" },
+  "cat.back": { en: "Back to portfolio", fr: "Retour au portfolio", ar: "العودة إلى معرض الأعمال" },
+  "cat.empty": { en: "Projects for this category are being prepared and will appear here soon.", fr: "Les projets de cette catégorie sont en préparation et apparaîtront bientôt ici.", ar: "يجري تجهيز أعمال هذا القسم وستظهر هنا قريبًا." },
+  "cat.leadLocal": { en: "{n} projects — press play to watch them right here.", fr: "{n} projets — appuyez sur lecture pour les regarder ici même.", ar: "{n} أعمال — اضغط تشغيل لمشاهدتها هنا مباشرة." },
+  "cat.leadDesign": { en: "{n} designs — open a project to browse them in a full-screen gallery.", fr: "{n} designs — ouvrez un projet pour les parcourir en plein écran.", ar: "{n} تصميمًا — افتح المشروع لتصفّحها بملء الشاشة." },
 
   // testimonials & reviews
   "rev.kicker": { en: "Client reviews", fr: "Avis clients", ar: "آراء العملاء" },
