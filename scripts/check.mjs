@@ -29,12 +29,16 @@ for (const p of projects) {
   ids.add(p.id);
   if (!slugs.has(p.category)) err(`${p.id}: unknown category "${p.category}"`);
   if (!p.title) err(`${p.id}: missing title`);
-  try { new URL(p.url); } catch { err(`${p.id}: invalid url`); }
+  if (p.platform === "local") {
+    if (!existsSync(join(root, p.url))) err(`${p.id}: video not found at ${p.url}`);
+    else if (statSync(join(root, p.url)).size > 25 * 1024 * 1024) warn(`${p.id}: ${p.url} is over 25 MB (GitHub web upload limit) — compress it`);
+  } else try { new URL(p.url); } catch { err(`${p.id}: invalid url`); }
   const src = p.cleanUrl || p.url;
   const ok = {
     youtube: /(?:youtu\.be\/|v=)[A-Za-z0-9_-]{11}/,
     vimeo: /vimeo\.com\/\d+/,
     instagram: /instagram\.com\/(?:reel|p|tv)\/[A-Za-z0-9_-]+/,
+    local: /\.(mp4|webm|m4v)$/i,
   }[p.platform];
   if (p.thumbnail && !/^https?:/.test(p.thumbnail) && !existsSync(join(root, p.thumbnail))) err(`${p.id}: thumbnail not found at ${p.thumbnail}`);
   if (!ok) err(`${p.id}: unknown platform "${p.platform}"`);
