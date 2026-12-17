@@ -24,21 +24,21 @@ const META = {
     title: "Yassine Boufares — Video Editor & Motion Designer in Agadir, Morocco",
     desc: "Yassine Boufares, video editor and motion graphics designer based in Agadir, Morocco, working on-site or remotely. 4 years of experience and 2,000+ videos: reels, YouTube, 2D motion graphics, ads and medical content.",
     alt: "Yassine Boufares, video editor and motion designer in Agadir, Morocco",
-    remote: "Available on-site in Agadir or as a remote video editor for clients in Morocco and abroad.",
+    remote: "Available in Agadir or remotely as a video editor and motion designer for clients in Morocco and abroad.",
     services: "Services", contact: "Contact", portfolio: "Watch my work on",
   },
   fr: {
     title: "Yassine Boufares — Monteur vidéo & Motion Designer à Agadir, Maroc",
     desc: "Yassine Boufares, monteur vidéo (video editor) et motion designer basé à Agadir, au Maroc, disponible sur site ou à distance. 4 ans d’expérience et plus de 2 000 vidéos : reels, YouTube, motion design 2D, publicité et contenu médical.",
     alt: "Yassine Boufares, monteur vidéo et motion designer à Agadir, Maroc",
-    remote: "Disponible sur site à Agadir ou en tant que monteur vidéo à distance pour des clients au Maroc et à l’étranger.",
+    remote: "Monteur vidéo et motion designer disponible à Agadir ou à distance, au Maroc et à l’étranger.",
     services: "Services", contact: "Contact", portfolio: "Voir mes vidéos sur",
   },
   ar: {
     title: "ياسين بوفارس — مونتير فيديو ومصمم موشن جرافيك في أكادير، المغرب",
     desc: "ياسين بوفارس، مونتير فيديو (Video Editor) ومصمم موشن جرافيك (Motion Designer) في أكادير، المغرب، متاح حضوريًا أو عن بُعد. خبرة 4 سنوات وأكثر من 2000 فيديو: ريلز، يوتيوب، موشن جرافيك، إعلانات ومحتوى طبي.",
     alt: "ياسين بوفارس، مونتير فيديو ومصمم موشن جرافيك في أكادير، المغرب",
-    remote: "متاح حضوريًا في أكادير أو كمونتير فيديو عن بُعد لعملاء في المغرب وخارجه.",
+    remote: "متاح كمونتير فيديو ومصمم موشن جرافيك في أكادير أو عن بُعد لعملاء في المغرب وخارجه.",
     services: "الخدمات", contact: "تواصل", portfolio: "شاهد أعمالي على",
   },
 };
@@ -79,7 +79,7 @@ function jsonLd(l) {
     },
   };
   const website = { "@type": "WebSite", "@id": SITE + "#website", url: SITE, name: profile.name, inLanguage: ["en", "fr", "ar"], publisher: { "@id": person["@id"] } };
-  const page = { "@type": "WebPage", "@id": url + "#webpage", url, name: m.title, description: m.desc, inLanguage: l, isPartOf: { "@id": website["@id"] }, about: { "@id": person["@id"] } };
+  const page = { "@type": "ProfilePage", "@id": url + "#webpage", url, name: m.title, description: m.desc, inLanguage: l, isPartOf: { "@id": website["@id"] }, about: { "@id": person["@id"] }, mainEntity: { "@id": person["@id"] } };
   return JSON.stringify({ "@context": "https://schema.org", "@graph": [person, service, website, page] }).replace(/</g, "\\u003c");
 }
 
