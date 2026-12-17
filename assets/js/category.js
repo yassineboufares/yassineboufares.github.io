@@ -67,7 +67,7 @@ function render({ instant = false } = {}) {
   const title = L(cat.title);
   const i = categories.findIndex((c) => c.slug === slug);
   const next = categories[(i + 1) % categories.length];
-  document.title = `${title} — ${profile.name}`;
+  document.title = slug === "motion-graphics" ? `${title} | ${profile.name}, ${L(profile.location)}` : `${title} — ${profile.name}`;
 
   main.innerHTML = `
   <section class="cat-hero">
